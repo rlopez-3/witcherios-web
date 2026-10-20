@@ -1,0 +1,197 @@
+{
+  "Layout": {
+    "logo": "Store",
+    "searchPlaceholder": "Search products or services...",
+    "allCategories": "Categories",
+    "filters": "Filters",
+    "searchBtn": "Search",
+    "profile": "Profile",
+    "orders": "Orders",
+    "cart": "Cart",
+    "nav": {
+      "store": "Store",
+      "services": "Services",
+      "blog": "Blog",
+      "events": "Events",
+      "garden": "Garden"
+    },
+    "store": {
+      "esoteric": {
+        "title": "Esoteric",
+        "herramientas-de-altar": "Altar Tools",
+        "decoracion-espiritual": "Spiritual Decor",
+        "proteccion-energetica": "Energy Protection",
+        "accesorios-espirituales": "Spiritual Accessories",
+        "herramientas-rituales": "Ritual Tools",
+        "velas-intencion-manifestacion": "Intention & Manifestation Candles",
+        "magia-y-adivinacion": "Magic & Divination",
+        "velas-limpieza-proteccion-rompimiento": "Cleansing, Protection & Uncrossing Candles",
+        "velas-rituales-basicos": "Basic Ritual Candles"
+      },
+      "herbalism": {
+        "title": "Herbalism",
+        "hierbas-30mg": "30g Herbs",
+        "inciensos": "Incense",
+        "sahumerios": "Smudge Bundles",
+        "mieles": "Honeys",
+        "rollos-herbales": "Herbal Rolls",
+        "aguas": "Waters",
+        "banos": "Baths",
+        "aceites-rituales-1oz": "1oz Ritual Oils"
+      },
+      "holistic": {
+        "title": "Holistic",
+        "cristales-y-minerales": "Crystals & Minerals",
+        "tarots": "Tarot Decks",
+        "pendulos": "Pendulums",
+        "oraculos": "Oracle Decks",
+        "productos-energeticos": "Energy Products"
+      }
+    },
+    "services": {
+      "tarot": {
+        "title": "Tarot Readings",
+        "lecturas": "Readings"
+      },
+      "rituals": {
+        "title": "Rituals",
+        "magia-blanca-y-limpias": "White Magic & Cleansings",
+        "magia-de-proteccion-y-defensa": "Protection & Defense Magic",
+        "magia-roja-y-relaciones": "Red Magic & Relationships",
+        "magia-negra-y-amarres": "Black Magic & Binding",
+        "magia-verde-y-abundancia": "Green Magic & Abundance",
+        "promociones-y-combos": "Promotions & Combos"
+      }
+    }
+  },
+  "Home": {
+    "hero": {
+      "title": "Witcherios",
+      "subtitle": "A magical store with everything you need for your altar and rituals. Witches, mediums, and tarot readers.",
+      "shop": "View products",
+      "book": "Book a reading",
+      "ritual": "Explore rituals"
+    },
+    "recommendedTitle": "Recommended items",
+    "recommendedSubtitle": "A curated selection for you",
+    "eventsTitle": "Events and workshops",
+    "eventsSubtitle": "Upcoming events"
+  },
+  "Product": {
+    "addToCart": "Add to cart",
+    "added": "Added!",
+    "new": "New",
+    "sale": "Sale",
+    "wishlist": "Add to wishlist",
+    "prev": "Previous",
+    "next": "Next",
+    "relatedProducts": "Related Products",
+    "noImage": "No image",
+    "saveDiscount": "Save {discount}%",
+    "variants": "Variants",
+    "productDetails": "Product Details",
+    "outOfStock": "Temporarily out of stock",
+    "lowStock": "Low stock! Only {count} left",
+    "inStock": "In stock and ready to ship",
+    "noStockBtn": "Out of Stock",
+    "addQuantityToCart": "Add {quantity} {unit} to cart",
+    "unit": "unit",
+    "units": "units",
+    "noProductsFound": "No products found to display in this section."
+  },
+  "Store": {
+    "title": "Explore our products",
+    "noProductsFound": "No products found matching the selected filters.",
+    "resetFilters": "Reset filters",
+    "filterAndSort": "Filters & Sorting",
+    "hide": "Hide",
+    "show": "Show",
+    "clearAll": "Clear all",
+    "search": "Search",
+    "sortBy": "Sort by",
+    "sortOptions": {
+      "default": "Featured",
+      "priceAsc": "Price: Low to High",
+      "priceDesc": "Price: High to Low",
+      "nameAsc": "Name: A - Z",
+      "nameDesc": "Name: Z - A"
+    },
+    "subcategories": "Subcategories",
+    "highlights": "Highlights",
+    "allBadges": "All badges",
+    "featured": "Featured",
+    "onlyInStock": "In stock only",
+    "onlyOnSale": "On sale only"
+  },
+  "Category": {
+    "subtitle": "Subtitle"
+  },
+  "Blog": {
+    "title": "Recent Articles",
+    "subtitle": "Explore our articles on magic, herbalism, rituals, tarot, and everything you need for your spiritual journey.",
+    "empty": "No articles published at this time.",
+    "noImage": "No image",
+    "readingTime": "{minutes} min read",
+    "readFullArticle": "Read full article",
+    "backToBlog": "Back to blog",
+    "categories": {
+      "Tarot": "Tarot",
+      "Herbolaria": "Herbalism",
+      "Rituales": "Rituals",
+      "Esoterismo": "Esoterism"
+    }
+  },
+  "Cart": {
+    "title": "Your Cart",
+    "emptyTitle": "Your cart is empty",
+    "emptySubtitle": "Looks like you haven't added any products to your order yet.",
+    "exploreProducts": "Explore Products",
+    "shipping": "Shipping",
+    "calculatedAtCheckout": "Calculated at checkout",
+    "subtotal": "Subtotal",
+    "proceedToPayment": "Proceed to Payment",
+    "processing": "Processing...",
+    "noImage": "No photo",
+    "closeCart": "Close cart",
+    "removeItem": "Remove product"
+  },
+  "Checkout": {
+    "title": "Checkout",
+    "loadingGateway": "Loading payment gateway...",
+    "paymentFailed": "Payment failed. Please try another card.",
+    "gatewayError": "Failed to load payment gateway script.",
+    "initError": "Failed to initialize payment form.",
+    "notFoundError": "Order not found",
+    "invalidSessionError": "Session did not return a valid payment intent ID."
+  },
+  "Events": {
+    "allEventsTitle": "All Events",
+    "allEventsSubtitle": "In-person and virtual experiences",
+    "featuredTitle": "Featured Events",
+    "upcomingTitle": "Upcoming Events",
+    "upcomingSubtitle": "Join our activities and workshops",
+    "value": "Value",
+    "priceLabel": "Price:",
+    "info": "Information",
+    "book": "Book",
+    "promoted": "Featured",
+    "prev": "Previous event",
+    "next": "Next event",
+    "waInfoMsg": "Hello, I am contacting you from the website and would like more information about the event: \"{title}\".",
+    "waBookMsg": "Hello, I am contacting you from the website and would like to reserve a spot for the event: \"{title}\"."
+  },
+  "Services": {
+    "hero": {
+      "title": "Services",
+      "subtitle": "Tarot Readings & Rituals",
+      "bookReading": "Book a reading",
+      "exploreRituals": "Explore rituals"
+    },
+    "noImage": "No image",
+    "info": "Information",
+    "book": "Book",
+    "emptyMessage": "No items found to display in this section.",
+    "waInfoMsg": "Hello, I am contacting you from the website and would like more information about the service: \"{name}\".",
+    "waBookMsg": "Hello, I am contacting you from the website and would like to book the service: \"{name}\"."
+  }
+}

@@ -1,0 +1,113 @@
+import { SparkleIcon } from "lucide-react";
+import Image from "next/image";
+import Link from "next/link";
+
+interface HeroProps {
+  title?: string;
+  subtitle?: string;
+  bookButtonText?: string;
+  shopButtonText?: string;
+  ritualButtonText?: string;
+  leftPngSrc?: string;
+  rightPngSrc?: string;
+}
+
+export default function Hero({
+  title = "Witcherios",
+  subtitle = "",
+  bookButtonText = "Agendar lectura o ritual",
+  shopButtonText = "Ver productos",
+  ritualButtonText = "Explorar rituales",
+  leftPngSrc = "/png-left.png",
+  rightPngSrc = "/png-right.png",
+}: HeroProps) {
+  return (
+    <section className="relative w-full min-h-screen flex items-center justify-center overflow-hidden bg-surface-dark text-foreground select-none">
+      <Image
+        src="/HERO9.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        draggable={false}
+        className="blur-xs object-cover object-center z-0 pointer-events-none select-none"
+      />
+
+      {/* Overlay con gradiente estandarizado */}
+      <div
+        className="absolute inset-0 bg-linear-to-b from-surface-dark/80 via-surface-dark/60 to-surface-dark/95 -z-10 pointer-events-none select-none"
+        aria-hidden="true"
+      />
+
+      {leftPngSrc && (
+        <div
+          aria-hidden="true"
+          className="absolute left-2 sm:left-6 md:left-10 lg:left-16 top-1/2 -translate-y-1/2 w-20 sm:w-32 md:w-48 lg:w-64 aspect-square pointer-events-none select-none opacity-40 sm:opacity-75 lg:opacity-90 transition-all duration-300 z-0"
+        >
+          <Image
+            src={leftPngSrc}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 80px, (max-width: 1024px) 192px, 256px"
+            draggable={false}
+            className="object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)] pointer-events-none select-none"
+          />
+        </div>
+      )}
+
+      {rightPngSrc && (
+        <div
+          aria-hidden="true"
+          className="absolute right-2 sm:right-6 md:right-10 lg:right-16 top-1/2 -translate-y-1/2 w-20 sm:w-32 md:w-48 lg:w-64 aspect-square pointer-events-none select-none opacity-40 sm:opacity-75 lg:opacity-90 transition-all duration-300 z-0"
+        >
+          <Image
+            src={rightPngSrc}
+            alt=""
+            fill
+            sizes="(max-width: 640px) 80px, (max-width: 1024px) 192px, 256px"
+            draggable={false}
+            className="object-contain filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)] pointer-events-none select-none"
+          />
+        </div>
+      )}
+
+      <div className="relative z-10 max-w-4xl mx-auto px-6 py-16 text-center flex flex-col items-center justify-center gap-6 md:gap-8">
+        <div className="space-y-3">
+          <h1 className="text-foreground text-4xl sm:text-6xl md:text-7xl lg:text-8xl font-brand drop-shadow-md">
+            {title}
+          </h1>
+          {subtitle && (
+            <p className="flex items-center justify-center gap-2.5 sm:gap-3 text-base lg:text-lg font-sans tracking-wide text-foreground-muted max-w-md mx-auto drop-shadow-sm">
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+              <span>{subtitle}</span>
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+            </p>
+          )}
+        </div>
+        <div className="flex flex-col sm:flex-row items-center justify-center gap-4 w-full sm:w-auto pt-4">
+          <Link
+            href="/store"
+            className="w-full sm:w-auto bg-surface/60 hover:bg-surface-hover px-7 py-3.5 rounded-md text-foreground border border-border font-heading tracking-wide transition-all duration-300 hover:border-primary-500 hover:-translate-y-0.5 text-center text-sm"
+          >
+            {shopButtonText}
+          </Link>
+
+          <Link
+            href="/services/tarot"
+            className="w-full sm:w-auto bg-surface/60 hover:bg-surface-hover px-7 py-3.5 rounded-md text-foreground border border-border font-heading tracking-wide transition-all duration-300 hover:border-primary-500 hover:-translate-y-0.5 text-center text-sm md:text-base"
+          >
+            {bookButtonText}
+          </Link>
+
+          <Link
+            href="/services/rituals"
+            className="w-full sm:w-auto bg-surface/60 hover:bg-surface-hover px-7 py-3.5 rounded-md text-foreground border border-border font-heading tracking-wide transition-all duration-300 hover:border-primary-500 hover:-translate-y-0.5 text-center text-sm md:text-base"
+          >
+            {ritualButtonText}
+          </Link>
+        </div>
+      </div>
+    </section>
+  );
+}

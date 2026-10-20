@@ -1,0 +1,197 @@
+{
+  "Layout": {
+    "logo": "Tienda",
+    "searchPlaceholder": "Buscar productos o servicios...",
+    "allCategories": "Categorías",
+    "filters": "Filtros",
+    "searchBtn": "Buscar",
+    "profile": "Perfil",
+    "orders": "Pedidos",
+    "cart": "Carrito",
+    "nav": {
+      "store": "Tienda",
+      "services": "Servicios",
+      "blog": "Blog",
+      "events": "Eventos",
+      "garden": "Jardín"
+    },
+    "store": {
+      "esoteric": {
+        "title": "Esotérica",
+        "herramientas-de-altar": "Herramientas de Altar",
+        "decoracion-espiritual": "Decoración Espiritual",
+        "proteccion-energetica": "Protección Energética",
+        "accesorios-espirituales": "Accesorios Espirituales",
+        "herramientas-rituales": "Herramientas Rituales",
+        "velas-intencion-manifestacion": "Velas de Intención y Manifestación",
+        "magia-y-adivinacion": "Magia y Adivinación",
+        "velas-limpieza-proteccion-rompimiento": "Velas de Limpieza, Protección y Rompimiento",
+        "velas-rituales-basicos": "Velas para Rituales Básicos"
+      },
+      "herbalism": {
+        "title": "Herbolaria",
+        "hierbas-30mg": "Hierbas 30g",
+        "inciensos": "Inciensos",
+        "sahumerios": "Sahumerios",
+        "mieles": "Mieles",
+        "rollos-herbales": "Rollos Herbales",
+        "aguas": "Aguas",
+        "banos": "Baños",
+        "aceites-rituales-1oz": "Aceites Rituales 1oz"
+      },
+      "holistic": {
+        "title": "Holística",
+        "cristales-y-minerales": "Cristales y Minerales",
+        "tarots": "Tarots",
+        "pendulos": "Péndulos",
+        "oraculos": "Oráculos",
+        "productos-energeticos": "Productos Energéticos"
+      }
+    },
+    "services": {
+      "tarot": {
+        "title": "Lecturas de Tarot",
+        "lecturas": "Lecturas"
+      },
+      "rituals": {
+        "title": "Rituales",
+        "magia-blanca-y-limpias": "Magia Blanca y Limpias",
+        "magia-de-proteccion-y-defensa": "Magia de Protección y Defensa",
+        "magia-roja-y-relaciones": "Magia Roja y Relaciones",
+        "magia-negra-y-amarres": "Magia Negra y Amarres",
+        "magia-verde-y-abundancia": "Magia Verde y Abundancia",
+        "promociones-y-combos": "Promociones y Combos"
+      }
+    }
+  },
+  "Home": {
+    "hero": {
+      "title": "Witcherios",
+      "subtitle": "Tienda mágica con todo lo necesario para tu altar y tus rituales. Brujas, médiums y tarotistas.",
+      "shop": "Ver productos",
+      "book": "Agendar lectura",
+      "ritual": "Explorar rituales"
+    },
+    "recommendedTitle": "Artículos recomendados",
+    "recommendedSubtitle": "Selección para ti",
+    "eventsTitle": "Eventos y talleres",
+    "eventsSubtitle": "Próximos eventos"
+  },
+  "Product": {
+    "addToCart": "Agregar al carrito",
+    "added": "¡Agregado!",
+    "new": "Nuevo",
+    "sale": "Oferta",
+    "wishlist": "Añadir a favoritos",
+    "prev": "Anterior",
+    "next": "Siguiente",
+    "relatedProducts": "Productos Relacionados",
+    "noImage": "Sin imagen",
+    "saveDiscount": "Ahorras {discount}%",
+    "variants": "Variantes",
+    "productDetails": "Detalles del producto",
+    "outOfStock": "Agotado temporalmente",
+    "lowStock": "¡Pocas unidades! Solo quedan {count}",
+    "inStock": "En stock y listo para enviar",
+    "noStockBtn": "Sin Stock",
+    "addQuantityToCart": "Añadir {quantity} {unit} al carrito",
+    "unit": "unidad",
+    "units": "unidades",
+    "noProductsFound": "No se encontraron productos para mostrar en esta sección."
+  },
+  "Store": {
+    "title": "Explora nuestros productos",
+    "noProductsFound": "No se encontraron productos que coincidan con los filtros seleccionados.",
+    "resetFilters": "Restablecer filtros",
+    "filterAndSort": "Filtros y Ordenamiento",
+    "hide": "Ocultar",
+    "show": "Mostrar",
+    "clearAll": "Limpiar todo",
+    "search": "Buscar",
+    "sortBy": "Ordenar por",
+    "sortOptions": {
+      "default": "Recomendados",
+      "priceAsc": "Precio: Menor a Mayor",
+      "priceDesc": "Precio: Mayor a Menor",
+      "nameAsc": "Nombre: A - Z",
+      "nameDesc": "Nombre: Z - A"
+    },
+    "subcategories": "Subcategorías",
+    "highlights": "Destacados",
+    "allBadges": "Todas las etiquetas",
+    "featured": "Destacado",
+    "onlyInStock": "Solo disponibles en stock",
+    "onlyOnSale": "Solo productos en oferta"
+  },
+  "Category": {
+    "subtitle": "Subtitulo"
+  },
+  "Blog": {
+    "title": "Publicaciones Recientes",
+    "subtitle": "Explora nuestros artículos sobre magia, herbolaria, rituales, tarot y todo lo que necesitas para tu viaje espiritual.",
+    "empty": "Aún no hay artículos publicados en este momento.",
+    "noImage": "Sin imagen",
+    "readingTime": "{minutes} min de lectura",
+    "readFullArticle": "Leer artículo completo",
+    "backToBlog": "Volver a la bitácora",
+    "categories": {
+      "Tarot": "Tarot",
+      "Herbolaria": "Herbolaria",
+      "Rituales": "Rituales",
+      "Esoterismo": "Esoterismo"
+    }
+  },
+  "Cart": {
+    "title": "Tu Carrito",
+    "emptyTitle": "Tu carrito está vacío",
+    "emptySubtitle": "Parece que aún no has agregado productos a tu orden.",
+    "exploreProducts": "Explorar Productos",
+    "shipping": "Envío",
+    "calculatedAtCheckout": "Calculado en el checkout",
+    "subtotal": "Subtotal",
+    "proceedToPayment": "Proceder al Pago",
+    "processing": "Procesando...",
+    "noImage": "Sin foto",
+    "closeCart": "Cerrar carrito",
+    "removeItem": "Eliminar producto"
+  },
+  "Checkout": {
+    "title": "Finalizar Compra",
+    "loadingGateway": "Cargando pasarela de pago...",
+    "paymentFailed": "El pago fue rechazado. Intenta con otra tarjeta.",
+    "gatewayError": "Error al cargar el script de la pasarela de pago.",
+    "initError": "Error al inicializar el formulario de pago.",
+    "notFoundError": "Orden no encontrada",
+    "invalidSessionError": "La sesión no devolvió un ID de intención de pago válido."
+  },
+  "Events": {
+    "allEventsTitle": "Todos los Eventos",
+    "allEventsSubtitle": "Experiencias presenciales y virtuales",
+    "featuredTitle": "Eventos Destacados",
+    "upcomingTitle": "Próximos Eventos",
+    "upcomingSubtitle": "Conéctate en nuestras actividades",
+    "value": "Valor",
+    "priceLabel": "Precio:",
+    "info": "Información",
+    "book": "Agendar",
+    "promoted": "Destacado",
+    "prev": "Anterior evento",
+    "next": "Siguiente evento",
+    "waInfoMsg": "Hola, vengo de la página web y me gustaría obtener más información sobre el evento: \"{title}\".",
+    "waBookMsg": "Hola, vengo de la página web y me gustaría agendar/reservar un espacio para el evento: \"{title}\"."
+  },
+  "Services": {
+    "hero": {
+      "title": "Servicios",
+      "subtitle": "Lecturas de Tarot y Rituales",
+      "bookReading": "Agendar lectura",
+      "exploreRituals": "Explorar rituales"
+    },
+    "noImage": "Sin imagen",
+    "info": "Información",
+    "book": "Agendar",
+    "emptyMessage": "No se encontraron elementos para mostrar en esta sección.",
+    "waInfoMsg": "Hola, vengo de la página web y me gustaría obtener más información sobre el servicio: \"{name}\".",
+    "waBookMsg": "Hola, vengo de la página web y me gustaría agendar el servicio: \"{name}\"."
+  }
+}
