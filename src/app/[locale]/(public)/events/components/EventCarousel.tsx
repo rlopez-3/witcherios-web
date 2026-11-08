@@ -2,7 +2,7 @@
 
 import { useRef, useState, useEffect } from "react";
 import { useTranslations } from "next-intl";
-import { ChevronLeft, ChevronRight } from "lucide-react";
+import { ChevronLeft, ChevronRight, SparkleIcon } from "lucide-react";
 import { Event } from "../data/event";
 import { EventCardCarouselItem } from "./EventCardCarouselItem";
 
@@ -29,8 +29,10 @@ export function EventCarousel({
   const checkScrollability = () => {
     const el = scrollContainerRef.current;
     if (!el) return;
-    setCanScrollLeft(el.scrollLeft > 5);
-    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 5);
+    setCanScrollLeft(el.scrollLeft > 2);
+    setCanScrollRight(
+      Math.ceil(el.scrollLeft + el.clientWidth) < el.scrollWidth - 2,
+    );
   };
 
   useEffect(() => {
@@ -57,56 +59,58 @@ export function EventCarousel({
   if (!events || events.length === 0) return null;
 
   return (
-    <section className="w-full bg-background">
-      <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-8">
-        {/* Header */}
-        <div className="mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between">
-          <div className="flex flex-col gap-1 md:gap-1.5">
-            <h2 className="font-heading text-xl font-semibold tracking-wide text-foreground sm:text-2xl md:text-3xl">
-              {displayTitle}
-            </h2>
+    <section className="w-full bg-surface-light font-sans pt-6 pb-12">
+      <div className="mx-auto max-w-6xl px-4 md:px-6">
+        {/* Cabecera */}
+        <div className="mb-6 flex flex-col md:flex-row md:items-end justify-between gap-4">
+          <div className="flex max-w-2xl flex-col gap-1">
+            <div className="flex max-w-2xl flex-row items-center gap-2">
+              <SparkleIcon className="w-3.5 h-3.5 text-forest-600 fill-forest-600 shrink-0" />
+              <h2 className="font-heading text-3xl font-bold tracking-wider text-forest-600 sm:text-3xl md:text-4xl">
+                {displayTitle}
+              </h2>
+              <SparkleIcon className="w-3.5 h-3.5 text-forest-600 fill-forest-600 shrink-0" />
+            </div>
             {subtitle && (
-              <p className="text-sm font-sans text-foreground-muted md:text-base">
+              <p className=" font-sans font-semibold text-forest-600/80 ">
                 {subtitle}
               </p>
             )}
           </div>
 
-          {/* Botones de navegación */}
-          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+          {/* Flechas de navegación con tonos verdes (idéntico al blog) */}
+          <div className="hidden md:flex items-center gap-2">
             <button
               type="button"
-              onClick={() => scroll("left")}
-              disabled={!canScrollLeft}
               aria-label={t("prev")}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+              disabled={!canScrollLeft}
+              onClick={() => scroll("left")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-forest-600/40 bg-surface-light text-forest-600 shadow-xs transition-all duration-200 hover:bg-forest-600 hover:text-white hover:border-forest-600 disabled:pointer-events-none disabled:opacity-30"
             >
               <ChevronLeft className="h-4 w-4" />
             </button>
             <button
               type="button"
-              onClick={() => scroll("right")}
-              disabled={!canScrollRight}
               aria-label={t("next")}
-              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+              disabled={!canScrollRight}
+              onClick={() => scroll("right")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-forest-600/40 bg-surface-light text-forest-600 shadow-xs transition-all duration-200 hover:bg-forest-600 hover:text-white hover:border-forest-600 disabled:pointer-events-none disabled:opacity-30"
             >
               <ChevronRight className="h-4 w-4" />
             </button>
           </div>
         </div>
 
-        {/* Track deslizable */}
+        {/* Track del carrusel */}
         <div className="relative w-full">
           <div
             ref={scrollContainerRef}
-            className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-4 pt-1 scrollbar-hide md:gap-4 touch-pan-x"
+            className="scrollbar-hide flex snap-x snap-mandatory gap-4 overflow-x-auto scroll-smooth pb-4 pt-1 md:gap-5"
           >
             {events.map((event) => (
-              <EventCardCarouselItem
-                key={event.id}
-                event={event}
-                locale={locale}
-              />
+              <div key={event.id} className="shrink-0 snap-start">
+                <EventCardCarouselItem event={event} locale={locale} />
+              </div>
             ))}
           </div>
         </div>

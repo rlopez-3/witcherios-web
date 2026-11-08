@@ -1,483 +1,692 @@
 "use client";
 
+import { useState, useEffect } from "react";
+import { useParams, useRouter } from "next/navigation";
+import { useTranslations } from "next-intl";
+import Image from "next/image";
+import { useAuth } from "@/context/AuthContext";
+import { OrderDocument } from "../orders/data/order";
+import { authenticatedFetch } from "@/lib/api/fetchClient";
 import {
-  useState,
-  useEffect,
-  useCallback,
-  ChangeEvent,
-  FormEvent,
-} from "react";
-import { clientAuth } from "@/lib/firebase/client";
+  Package,
+  MapPin,
+  User as UserIcon,
+  LogOut,
+  Clock,
+  CheckCircle2,
+  Truck,
+  Plus,
+  Trash2,
+  AlertCircle,
+  Phone,
+} from "lucide-react";
 
-export interface ShippingAddress {
-  street: string;
-  city: string;
-  state: string;
-  zipCode: string;
-  country: string;
-}
-
-export interface UserProfile {
-  uid: string;
-  email: string;
-  displayName: string;
-  photoURL?: string;
-  phone?: string;
-  role: "customer" | "admin";
-  shippingAddress?: ShippingAddress;
-  language: string;
-  currency: string;
-}
-
-type TabType = "personal" | "shipping" | "preferences";
+const API_URL =
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
 
 export default function ProfilePage() {
-  const [activeTab, setActiveTab] = useState<TabType>("personal");
-  const [profile, setProfile] = useState<UserProfile | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
-  const [saving, setSaving] = useState<boolean>(false);
-  const [feedback, setFeedback] = useState<{
-    type: "success" | "error";
-    text: string;
-  } | null>(null);
+  const t = useTranslations("Profile");
+  const params = useParams();
+  const router = useRouter();
+  const locale = (params?.locale as string) || "es";
+  const { user, profile, logout, syncUserProfile } = useAuth();
 
-  // Obtener el ID Token actualizado de Firebase Auth
-  const getAuthToken = async (): Promise<string | null> => {
-    const user = clientAuth.currentUser;
-    if (user) {
-      return await user.getIdToken(true);
-    }
-    // Fallback - token en localStorage
-    return localStorage.getItem("token");
-  };
+  const [activeTab, setActiveTab] = useState<
+    "orders" | "addresses" | "account"
+  >("orders");
 
-  const fetchProfile = useCallback(async () => {
-    setLoading(true);
-    try {
-      const token = await getAuthToken();
-      const res = await fetch("/api/users/me", {
-        headers: {
-          Authorization: `Bearer ${token}`,
-        },
-      });
+  const [orders, setOrders] = useState<OrderDocument[]>([]);
+  const [loadingOrders, setLoadingOrders] = useState<boolean>(true);
+  const [ordersError, setOrdersError] = useState<string | null>(null);
 
-      if (!res.ok) throw new Error("No se pudo obtener el perfil.");
-      const data: UserProfile = await res.json();
-      setProfile(data);
-    } catch {
-      setFeedback({
-        type: "error",
-        text: "No se logró cargar tu información. Intenta recargar la página.",
-      });
-    } finally {
-      setLoading(false);
-    }
-  }, []);
+  // Estados para Modal de Dirección
+  const [showAddressModal, setShowAddressModal] = useState(false);
+  const [addressForm, setAddressForm] = useState({
+    label: "Casa",
+    street: "",
+    city: "",
+    state: "",
+    zipCode: "",
+    country: "Costa Rica",
+    isDefault: false,
+  });
 
   useEffect(() => {
-    // Escuchar el estado de autenticación de Firebase
-    const unsubscribe = clientAuth.onAuthStateChanged((user) => {
-      if (user) {
-        fetchProfile();
-      } else {
-        setLoading(false);
+    async function fetchOrders() {
+      if (!user) return;
+      try {
+        setLoadingOrders(true);
+        setOrdersError(null);
+
+        const token = await user.getIdToken();
+        const res = await fetch(`${API_URL}/orders/user/${user.uid}`, {
+          method: "GET",
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+          cache: "no-store",
+        });
+
+        if (!res.ok) {
+          throw new Error("Error al obtener el historial de órdenes.");
+        }
+
+        const data = await res.json();
+        setOrders(data);
+      } catch (err: unknown) {
+        setOrdersError(
+          err instanceof Error ? err.message : "Error al cargar las órdenes.",
+        );
+      } finally {
+        setLoadingOrders(false);
       }
-    });
+    }
 
-    return () => unsubscribe();
-  }, [fetchProfile]);
+    if (activeTab === "orders" && user) {
+      fetchOrders();
+    }
+  }, [activeTab, user]);
 
-  const handleChange = (
-    e: ChangeEvent<HTMLInputElement | HTMLSelectElement>,
-  ) => {
-    const { name, value } = e.target;
-    if (!profile) return;
-
-    if (name.startsWith("address.")) {
-      const field = name.split(".")[1];
-      setProfile({
-        ...profile,
-        shippingAddress: {
-          ...(profile.shippingAddress || {
-            street: "",
-            city: "",
-            state: "",
-            zipCode: "",
-            country: "",
-          }),
-          [field]: value,
-        },
-      });
-    } else {
-      setProfile({ ...profile, [name]: value });
+  const handleLogout = async () => {
+    try {
+      await logout();
+      router.push(`/${locale}/login`);
+    } catch (error) {
+      console.error("Error al cerrar sesión", error);
     }
   };
 
-  const handleSubmit = async (e: FormEvent) => {
-    e.preventDefault();
-    if (!profile) return;
+  const getStatusBadge = (status: string) => {
+    switch (status) {
+      case "pending_payment":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-amber-50 text-amber-800 border border-amber-300">
+            <Clock className="w-3.5 h-3.5" /> Pendiente de Pago
+          </span>
+        );
+      case "in_preparation":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-blue-50 text-blue-800 border border-blue-300">
+            <Clock className="w-3.5 h-3.5" /> En Preparación
+          </span>
+        );
+      case "shipped":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-sky-50 text-sky-800 border border-sky-300">
+            <Truck className="w-3.5 h-3.5" /> Enviado
+          </span>
+        );
+      case "completed":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-emerald-50 text-emerald-800 border border-emerald-300">
+            <CheckCircle2 className="w-3.5 h-3.5" /> Completado
+          </span>
+        );
+      case "cancelled":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-red-50 text-red-800 border border-red-300">
+            <AlertCircle className="w-3.5 h-3.5" /> Cancelado
+          </span>
+        );
+      case "refunded":
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-purple-50 text-purple-800 border border-purple-300">
+            <AlertCircle className="w-3.5 h-3.5" /> Reembolsado
+          </span>
+        );
+      default:
+        return (
+          <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-sans font-semibold bg-surface-light text-primary-500 border border-forest-600/30">
+            {status}
+          </span>
+        );
+    }
+  };
 
-    setSaving(true);
-    setFeedback(null);
+  const handleSaveProfile = async (e: React.FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (!user) return;
+
+    const formData = new FormData(e.currentTarget);
+    const fullName = formData.get("fullName") as string;
+    const phone = formData.get("phone") as string;
 
     try {
-      const token = await getAuthToken();
-      const res = await fetch("/api/users/me", {
+      await authenticatedFetch("/users/me", {
         method: "PATCH",
-        headers: {
-          "Content-Type": "application/json",
-          Authorization: `Bearer ${token}`,
-        },
-        body: JSON.stringify(profile),
+        body: JSON.stringify({ displayName: fullName, phone }),
       });
 
-      if (!res.ok) throw new Error("Error al actualizar el perfil.");
+      if (syncUserProfile) {
+        await syncUserProfile();
+      }
 
-      const updatedData: UserProfile = await res.json();
-      setProfile(updatedData);
-      setFeedback({ type: "success", text: "¡Perfil actualizado con éxito!" });
-    } catch {
-      setFeedback({
-        type: "error",
-        text: "Ocurrió un error al guardar los cambios. Intenta de nuevo.",
-      });
-    } finally {
-      setSaving(false);
+      alert("Perfil actualizado exitosamente.");
+    } catch (error) {
+      console.error("Error al actualizar:", error);
+      alert("Hubo un error al guardar los cambios.");
     }
   };
 
-  // Iniciales para fallback del Avatar
-  const getInitials = (name: string) => {
-    return name
-      .split(" ")
-      .map((n) => n[0])
-      .join("")
-      .toUpperCase()
-      .substring(0, 2);
+  const handleAddAddress = async (e: React.FormEvent) => {
+    e.preventDefault();
+    try {
+      await authenticatedFetch("/users/me/addresses", {
+        method: "POST",
+        body: JSON.stringify(addressForm),
+      });
+
+      if (syncUserProfile) await syncUserProfile();
+      setShowAddressModal(false);
+      setAddressForm({
+        label: "Casa",
+        street: "",
+        city: "",
+        state: "",
+        zipCode: "",
+        country: "Costa Rica",
+        isDefault: false,
+      });
+      alert("Dirección agregada correctamente.");
+    } catch (err) {
+      console.error("Error al agregar dirección:", err);
+      alert("No se pudo agregar la dirección.");
+    }
   };
 
-  if (loading) return <ProfileSkeleton />;
+  const handleDeleteAddress = async (
+    rawAddressId: string | string[] | undefined,
+  ) => {
+    if (!rawAddressId) return;
+
+    const addressId = Array.isArray(rawAddressId)
+      ? rawAddressId[0]
+      : rawAddressId;
+
+    if (!confirm("¿Estás seguro de eliminar esta dirección?")) return;
+
+    try {
+      await authenticatedFetch(`/users/me/addresses/${addressId}`, {
+        method: "DELETE",
+      });
+      if (syncUserProfile) await syncUserProfile();
+    } catch (err) {
+      console.error("Error al eliminar dirección:", err);
+      alert("No se pudo eliminar la dirección.");
+    }
+  };
 
   return (
-    <div className="min-h-screen bg-background py-10 px-4 sm:px-6 lg:px-8">
-      <div className="max-w-4xl mx-auto space-y-8">
-        {/* Banner / Header de Perfil */}
-        <section className="bg-surface border border-primary-100 rounded-2xl p-6 sm:p-8 shadow-sm flex flex-col sm:flex-row items-center gap-6">
-          <div className="relative">
-            {profile?.photoURL ? (
-              <img
-                src={profile.photoURL}
-                alt={profile.displayName}
-                className="w-24 h-24 rounded-full object-cover ring-4 ring-primary-100"
+    <div className="relative min-h-screen flex flex-col bg-surface-light select-none py-8 sm:py-12 text-primary-500 font-sans">
+      <main className="container mx-auto px-4 max-w-5xl grow flex flex-col gap-8">
+        {/* Cabecera de Perfil */}
+        <div className="bg-white p-6 sm:p-8 rounded-xl border border-forest-600/20 shadow-xs flex flex-col sm:flex-row items-center justify-between gap-6">
+          <div className="flex items-center gap-5 text-center sm:text-left flex-col sm:flex-row">
+            <div className="relative w-20 h-20 rounded-xl bg-surface-light border-2 border-forest-600/30 overflow-hidden shadow-xs flex items-center justify-center p-2">
+              <Image
+                src={
+                  profile?.photoURL ||
+                  user?.photoURL ||
+                  "/LOGO_SOMBRERO_SIN_FONDO.png"
+                }
+                alt="Avatar"
+                fill
+                className="object-contain p-2"
               />
-            ) : (
-              <div className="w-24 h-24 rounded-full bg-primary-100 text-primary-700 flex items-center justify-center text-2xl font-bold ring-4 ring-primary-50">
-                {profile?.displayName ? getInitials(profile.displayName) : "US"}
-              </div>
-            )}
-          </div>
-
-          <div className="text-center sm:text-left space-y-1 flex-1">
-            <div className="flex flex-col sm:flex-row sm:items-center gap-2">
-              <h1 className="text-2xl sm:text-3xl font-heading text-primary-900 font-bold">
-                {profile?.displayName || "Usuario"}
-              </h1>
-              <span className="inline-self-center sm:inline-self-auto px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700 uppercase tracking-wider w-max">
-                {profile?.role === "admin" ? "Administrador" : "Cliente VIP"}
-              </span>
             </div>
-            <p className="text-sm text-foreground/70">{profile?.email}</p>
+            <div>
+              <h1 className="text-2xl sm:text-3xl font-bold text-forest-600">
+                {profile?.displayName || user?.displayName || "Witcherios User"}
+              </h1>
+              <p className="text-sm font-medium text-primary-500 mt-1">
+                {profile?.email || user?.email}
+              </p>
+              {profile?.phone && (
+                <p className="text-xs font-semibold text-gold mt-0.5 flex items-center gap-1">
+                  <Phone className="w-3 h-3" /> {profile.phone}
+                </p>
+              )}
+            </div>
           </div>
-        </section>
 
-        {/* Notificaciones de Feedback */}
-        {feedback && (
-          <div
-            className={`p-4 rounded-xl text-sm font-medium transition-all flex items-center gap-3 ${
-              feedback.type === "success"
-                ? "bg-emerald-50 text-emerald-800 border border-emerald-200"
-                : "bg-rose-50 text-rose-800 border border-rose-200"
-            }`}
-          >
-            <span>{feedback.type === "success" ? "✓" : "⚠"}</span>
-            {feedback.text}
-          </div>
-        )}
-
-        {/* Pestañas de Navegación (Tabs) */}
-        <div className="flex border-b border-primary-100 gap-2 sm:gap-6 overflow-x-auto scrollbar-hide">
           <button
-            onClick={() => setActiveTab("personal")}
-            className={`pb-3 px-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
-              activeTab === "personal"
-                ? "border-primary-600 text-primary-700 font-semibold"
-                : "border-transparent text-foreground/60 hover:text-primary-600"
-            }`}
+            onClick={handleLogout}
+            className="flex items-center gap-2 px-4 py-2.5 rounded-lg bg-red-50 hover:bg-red-100 border border-red-200 text-red-600 text-xs font-semibold tracking-wider transition-all shadow-xs group cursor-pointer"
           >
-            Información Personal
-          </button>
-          <button
-            onClick={() => setActiveTab("shipping")}
-            className={`pb-3 px-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
-              activeTab === "shipping"
-                ? "border-primary-600 text-primary-700 font-semibold"
-                : "border-transparent text-foreground/60 hover:text-primary-600"
-            }`}
-          >
-            Dirección de Envío
-          </button>
-          <button
-            onClick={() => setActiveTab("preferences")}
-            className={`pb-3 px-2 text-sm font-medium transition-colors border-b-2 whitespace-nowrap ${
-              activeTab === "preferences"
-                ? "border-primary-600 text-primary-700 font-semibold"
-                : "border-transparent text-foreground/60 hover:text-primary-600"
-            }`}
-          >
-            Preferencias de Tienda
+            <LogOut className="w-4 h-4 transition-transform group-hover:-translate-x-0.5" />
+            <span>{t("logout")}</span>
           </button>
         </div>
 
-        {/* Formulario Principal */}
-        <form onSubmit={handleSubmit} className="space-y-6">
-          {/* TAB 1: INFORMACIÓN PERSONAL */}
-          {activeTab === "personal" && (
-            <div className="bg-surface border border-primary-100 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-              <h2 className="text-xl font-heading text-primary-900 border-b border-primary-50 pb-3">
-                Datos Personales
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Nombre Completo
-                  </label>
-                  <input
-                    type="text"
-                    name="displayName"
-                    value={profile?.displayName || ""}
-                    onChange={handleChange}
-                    required
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Correo Electrónico
-                  </label>
-                  <div className="relative">
-                    <input
-                      type="email"
-                      value={profile?.email || ""}
-                      disabled
-                      className="w-full bg-primary-50/50 border border-primary-100 text-foreground/50 rounded-xl px-4 py-2.5 text-sm cursor-not-allowed"
-                    />
-                    <span className="absolute right-3 top-2.5 text-xs text-primary-700/40">
-                      🔒 Leído
-                    </span>
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Teléfono de Contacto
-                  </label>
-                  <input
-                    type="tel"
-                    name="phone"
-                    value={profile?.phone || ""}
-                    onChange={handleChange}
-                    placeholder="+506 8888 8888"
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    URL de Foto de Perfil
-                  </label>
-                  <input
-                    type="url"
-                    name="photoURL"
-                    value={profile?.photoURL || ""}
-                    onChange={handleChange}
-                    placeholder="https://..."
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 2: DIRECCIÓN DE ENVÍO */}
-          {activeTab === "shipping" && (
-            <div className="bg-surface border border-primary-100 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-              <h2 className="text-xl font-heading text-primary-900 border-b border-primary-50 pb-3">
-                Dirección Principal de Entrega
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="md:col-span-2">
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Dirección Exacta
-                  </label>
-                  <input
-                    type="text"
-                    name="address.street"
-                    value={profile?.shippingAddress?.street || ""}
-                    onChange={handleChange}
-                    placeholder="Calle, avenida, número de casa o referencias"
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Ciudad / Distrito
-                  </label>
-                  <input
-                    type="text"
-                    name="address.city"
-                    value={profile?.shippingAddress?.city || ""}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Provincia / Estado
-                  </label>
-                  <input
-                    type="text"
-                    name="address.state"
-                    value={profile?.shippingAddress?.state || ""}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Código Postal
-                  </label>
-                  <input
-                    type="text"
-                    name="address.zipCode"
-                    value={profile?.shippingAddress?.zipCode || ""}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    País
-                  </label>
-                  <input
-                    type="text"
-                    name="address.country"
-                    value={profile?.shippingAddress?.country || ""}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  />
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* TAB 3: PREFERENCIAS */}
-          {activeTab === "preferences" && (
-            <div className="bg-surface border border-primary-100 rounded-2xl p-6 sm:p-8 space-y-6 shadow-sm">
-              <h2 className="text-xl font-heading text-primary-900 border-b border-primary-50 pb-3">
-                Ajustes de la Tienda
-              </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Idioma Preferido
-                  </label>
-                  <select
-                    name="language"
-                    value={profile?.language || "es"}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  >
-                    <option value="es">Español (ES)</option>
-                    <option value="en">English (EN)</option>
-                  </select>
-                </div>
-
-                <div>
-                  <label className="block text-xs font-semibold uppercase tracking-wider text-primary-900/70 mb-2">
-                    Moneda Principal
-                  </label>
-                  <select
-                    name="currency"
-                    value={profile?.currency || "CRC"}
-                    onChange={handleChange}
-                    className="w-full bg-background border border-primary-200 rounded-xl px-4 py-2.5 text-sm text-foreground focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-600 transition-all"
-                  >
-                    <option value="CRC">Colón Costarricense (₡ CRC)</option>
-                    <option value="USD">Dólar Estadounidense ($ USD)</option>
-                    <option value="EUR">Euro (€ EUR)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          )}
-
-          {/* Botón de Acción */}
-          <div className="flex justify-end pt-4">
+        {/* Layout de Pestañas y Contenido */}
+        <div className="grid grid-cols-1 lg:grid-cols-4 gap-6">
+          <div className="lg:col-span-1 flex flex-row lg:flex-col gap-2 bg-white p-2 rounded-xl border border-forest-600/20 shadow-xs">
             <button
-              type="submit"
-              disabled={saving}
-              className="bg-primary-600 hover:bg-primary-700 active:bg-primary-900 text-white font-medium px-8 py-3 rounded-xl text-sm transition-all shadow-md shadow-primary-500/20 disabled:opacity-50 flex items-center gap-2"
+              onClick={() => setActiveTab("orders")}
+              className={`flex-1 lg:flex-none flex items-center gap-3 px-4 py-3 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all cursor-pointer ${
+                activeTab === "orders"
+                  ? "bg-primary text-white font-bold shadow-xs"
+                  : "text-primary-500 hover:text-forest-600 hover:bg-surface-light"
+              }`}
             >
-              {saving ? (
-                <>
-                  <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-                  Guardando...
-                </>
-              ) : (
-                "Guardar Cambios"
-              )}
+              <Package
+                className={`w-4 h-4 shrink-0 ${activeTab === "orders" ? "text-gold" : "text-forest-600"}`}
+              />
+              <span className="hidden sm:inline">{t("ordersTab")}</span>
+              <span className="sm:hidden">{t("mobileOrders")}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("addresses")}
+              className={`flex-1 lg:flex-none flex items-center gap-3 px-4 py-3 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all cursor-pointer ${
+                activeTab === "addresses"
+                  ? "bg-primary text-white font-bold shadow-xs"
+                  : "text-primary-500 hover:text-forest-600 hover:bg-surface-light"
+              }`}
+            >
+              <MapPin
+                className={`w-4 h-4 shrink-0 ${activeTab === "addresses" ? "text-gold" : "text-forest-600"}`}
+              />
+              <span className="hidden sm:inline">{t("addressTab")}</span>
+              <span className="sm:hidden">{t("mobileAddress")}</span>
+            </button>
+
+            <button
+              onClick={() => setActiveTab("account")}
+              className={`flex-1 lg:flex-none flex items-center gap-3 px-4 py-3 rounded-lg text-xs sm:text-sm font-medium tracking-wide transition-all cursor-pointer ${
+                activeTab === "account"
+                  ? "bg-primary text-white font-bold shadow-xs"
+                  : "text-primary-500 hover:text-forest-600 hover:bg-surface-light"
+              }`}
+            >
+              <UserIcon
+                className={`w-4 h-4 shrink-0 ${activeTab === "account" ? "text-gold" : "text-forest-600"}`}
+              />
+              <span className="hidden sm:inline">{t("accountTab")}</span>
+              <span className="sm:hidden">{t("mobileAccount")}</span>
             </button>
           </div>
-        </form>
-      </div>
-    </div>
-  );
-}
+          <div className="lg:col-span-3 bg-white p-6 sm:p-8 rounded-xl border border-forest-600/20 shadow-xs">
+            {/* SECCIÓN 1: ÓRDENES */}
+            {activeTab === "orders" && (
+              <div className="space-y-6">
+                <div className="border-b border-forest-600/20 pb-4">
+                  <h2 className="text-xl font-bold text-forest-600">
+                    {t("orders.title")}
+                  </h2>
+                  <p className="text-xs font-medium text-primary-500/80 mt-0.5">
+                    {t("orders.subtitle")}
+                  </p>
+                </div>
 
-// Componente Skeleton para estado de carga elegante
-function ProfileSkeleton() {
-  return (
-    <div className="min-h-screen bg-background py-10 px-4 sm:px-6 lg:px-8 animate-pulse">
-      <div className="max-w-4xl mx-auto space-y-8">
-        <div className="bg-surface border border-primary-100 rounded-2xl p-8 flex items-center gap-6">
-          <div className="w-24 h-24 rounded-full bg-primary-100/60" />
-          <div className="space-y-3 flex-1">
-            <div className="h-6 bg-primary-100/60 rounded w-1/3" />
-            <div className="h-4 bg-primary-100/40 rounded w-1/4" />
+                {loadingOrders ? (
+                  <div className="text-center py-12 text-primary-500 flex flex-col items-center justify-center gap-3">
+                    <div className="w-6 h-6 border-2 border-forest-600 border-t-transparent rounded-full animate-spin" />
+                    <p className="text-xs font-medium">
+                      Consultando tus pedidos...
+                    </p>
+                  </div>
+                ) : ordersError ? (
+                  <div className="p-4 rounded-lg bg-red-50 border border-red-200 text-red-600 text-xs font-medium flex items-center gap-2">
+                    <AlertCircle className="w-4 h-4 shrink-0" />
+                    <span>{ordersError}</span>
+                  </div>
+                ) : orders.length === 0 ? (
+                  <div className="text-center py-12 text-primary-500/70 font-medium">
+                    <Package className="w-12 h-12 mx-auto mb-3 opacity-50 text-forest-600" />
+                    <p>{t("orders.empty")}</p>
+                  </div>
+                ) : (
+                  <div className="space-y-4">
+                    {orders.map((order) => {
+                      const parseOrderDate = (dateVal: unknown) => {
+                        if (!dateVal) return null;
+
+                        if (dateVal instanceof Date) {
+                          return !isNaN(dateVal.getTime()) ? dateVal : null;
+                        }
+
+                        if (
+                          typeof dateVal === "string" ||
+                          typeof dateVal === "number"
+                        ) {
+                          const d = new Date(dateVal);
+                          if (!isNaN(d.getTime())) return d;
+                        }
+
+                        if (typeof dateVal === "object") {
+                          const timestamp = dateVal as {
+                            seconds?: number;
+                            _seconds?: number;
+                          };
+                          const seconds =
+                            timestamp.seconds ?? timestamp._seconds;
+                          if (typeof seconds === "number") {
+                            return new Date(seconds * 1000);
+                          }
+                        }
+
+                        return null;
+                      };
+
+                      const parsedDate = parseOrderDate(order.createdAt);
+                      const formattedDate = parsedDate
+                        ? parsedDate.toLocaleDateString(
+                            locale === "en" ? "en-US" : "es-ES",
+                            { day: "numeric", month: "short", year: "numeric" },
+                          )
+                        : "";
+
+                      return (
+                        <div
+                          key={order.id}
+                          className="p-5 rounded-lg bg-surface-light border border-forest-600/20 hover:border-forest-600/40 transition-all space-y-4 shadow-2xs"
+                        >
+                          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-forest-600/10 pb-3">
+                            <div>
+                              <span className="text-[11px] font-bold text-primary-500 uppercase tracking-wider">
+                                {t("orders.orderLabel")}
+                              </span>
+                              <h3 className="font-sans font-bold text-forest-600 mt-0.5">
+                                #{order.id.slice(-6).toUpperCase()}
+                              </h3>
+                            </div>
+                            <div className="flex items-center gap-3">
+                              {getStatusBadge(order.status)}
+                              <span className="text-xs font-medium text-primary-500">
+                                {formattedDate}
+                              </span>
+                            </div>
+                          </div>
+
+                          <div className="space-y-1.5">
+                            <p className="text-[11px] font-bold uppercase text-forest-600 tracking-wider">
+                              {t("orders.itemsLabel")}
+                            </p>
+                            <ul className="text-xs font-medium text-primary-500 space-y-1 list-disc list-inside">
+                              {order.items.map((item, idx) => (
+                                <li key={idx}>
+                                  {item.quantity}x {item.title}
+                                </li>
+                              ))}
+                            </ul>
+                          </div>
+
+                          <div className="flex flex-wrap items-center justify-between pt-2 border-t border-forest-600/10 text-xs font-medium">
+                            <span className="text-primary-500">
+                              {order.shippingDetails?.carrier
+                                ? `Carrier: ${order.shippingDetails.carrier}`
+                                : ""}
+                            </span>
+                            <span className="font-bold text-sm text-gold">
+                              {order.total.toLocaleString()} {order.currency}
+                            </span>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SECCIÓN 2: LIBRETA DE DIRECCIONES */}
+            {activeTab === "addresses" && (
+              <div className="space-y-6">
+                <div className="flex items-center justify-between border-b border-forest-600/20 pb-4">
+                  <div>
+                    <h2 className="text-xl font-bold text-forest-600">
+                      {t("addresses.title")}
+                    </h2>
+                    <p className="text-xs text-primary-500/80 mt-0.5">
+                      Gestiona tus direcciones de envío de forma segura.
+                    </p>
+                  </div>
+                  <button
+                    onClick={() => setShowAddressModal(true)}
+                    className="flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-primary hover:bg-primary-600 text-white text-xs font-bold transition-all cursor-pointer"
+                  >
+                    <Plus className="w-3.5 h-3.5 text-gold" />
+                    <span>{t("addresses.newAddressBtn")}</span>
+                  </button>
+                </div>
+
+                {profile?.addresses && profile.addresses.length > 0 ? (
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                    {profile.addresses.map((addr) => (
+                      <div
+                        key={addr.id}
+                        className="p-4 rounded-xl border border-forest-600/20 bg-surface-light relative space-y-2"
+                      >
+                        <div className="flex justify-between items-center">
+                          <span className="font-bold text-xs uppercase text-forest-600 bg-gold/10 px-2 py-0.5 rounded">
+                            {addr.label}
+                          </span>
+                          <button
+                            onClick={() => handleDeleteAddress(addr.id)}
+                            className="text-red-500 hover:text-red-700 p-1"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
+                        <p className="text-xs text-primary-500 font-medium">
+                          {addr.street}, {addr.city}, {addr.state}
+                        </p>
+                        <p className="text-xs text-primary-500/70">
+                          {addr.country} (CP: {addr.zipCode})
+                        </p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-6 text-center text-primary-500 font-medium bg-surface-light rounded-lg border border-forest-600/20">
+                    <MapPin className="w-8 h-8 mx-auto mb-2 text-gold" />
+                    <p className="text-sm">No tienes direcciones guardadas.</p>
+                  </div>
+                )}
+
+                {/* Modal Agregar Dirección */}
+                {showAddressModal && (
+                  <div className="fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+                    <form
+                      onSubmit={handleAddAddress}
+                      className="bg-white p-6 rounded-2xl max-w-md w-full space-y-4 border border-forest-600/20 shadow-2xl"
+                    >
+                      <h3 className="text-lg font-bold text-forest-600">
+                        Nueva Dirección de Envío
+                      </h3>
+                      <div>
+                        <label className="text-xs font-bold text-forest-600 uppercase">
+                          Etiqueta (Ej. Casa, Oficina)
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={addressForm.label}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              label: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 border rounded-lg text-xs"
+                        />
+                      </div>
+                      <div>
+                        <label className="text-xs font-bold text-forest-600 uppercase">
+                          Calle / Dirección Exacta
+                        </label>
+                        <input
+                          type="text"
+                          required
+                          value={addressForm.street}
+                          onChange={(e) =>
+                            setAddressForm({
+                              ...addressForm,
+                              street: e.target.value,
+                            })
+                          }
+                          className="w-full px-3 py-2 border rounded-lg text-xs"
+                        />
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-xs font-bold text-forest-600 uppercase">
+                            Ciudad
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={addressForm.city}
+                            onChange={(e) =>
+                              setAddressForm({
+                                ...addressForm,
+                                city: e.target.value,
+                              })
+                            }
+                            className="w-full px-3 py-2 border rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-forest-600 uppercase">
+                            Estado / Provincia
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={addressForm.state}
+                            onChange={(e) =>
+                              setAddressForm({
+                                ...addressForm,
+                                state: e.target.value,
+                              })
+                            }
+                            className="w-full px-3 py-2 border rounded-lg text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-2">
+                        <div>
+                          <label className="text-xs font-bold text-forest-600 uppercase">
+                            Código Postal
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={addressForm.zipCode}
+                            onChange={(e) =>
+                              setAddressForm({
+                                ...addressForm,
+                                zipCode: e.target.value,
+                              })
+                            }
+                            className="w-full px-3 py-2 border rounded-lg text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-forest-600 uppercase">
+                            País
+                          </label>
+                          <input
+                            type="text"
+                            required
+                            value={addressForm.country}
+                            onChange={(e) =>
+                              setAddressForm({
+                                ...addressForm,
+                                country: e.target.value,
+                              })
+                            }
+                            className="w-full px-3 py-2 border rounded-lg text-xs"
+                          />
+                        </div>
+                      </div>
+                      <div className="flex justify-end gap-2 pt-2">
+                        <button
+                          type="button"
+                          onClick={() => setShowAddressModal(false)}
+                          className="px-4 py-2 bg-gray-200 text-xs rounded-lg font-bold"
+                        >
+                          Cancelar
+                        </button>
+                        <button
+                          type="submit"
+                          className="px-4 py-2 bg-primary text-white text-xs rounded-lg font-bold"
+                        >
+                          Guardar Dirección
+                        </button>
+                      </div>
+                    </form>
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* SECCIÓN 3: CUENTA Y TELÉFONO */}
+            {activeTab === "account" && (
+              <form onSubmit={handleSaveProfile} className="space-y-6">
+                <div className="border-b border-forest-600/20 pb-4">
+                  <h2 className="text-xl font-bold text-forest-600">
+                    {t("account.title")}
+                  </h2>
+                  <p className="text-xs font-medium text-primary-500/80 mt-0.5">
+                    {t("account.subtitle")}
+                  </p>
+                </div>
+
+                <div className="space-y-4 max-w-lg">
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-forest-600">
+                      {t("account.fullNameLabel")}
+                    </label>
+                    <input
+                      type="text"
+                      name="fullName"
+                      defaultValue={
+                        profile?.displayName || user?.displayName || ""
+                      }
+                      className="w-full px-4 py-2.5 bg-surface-light border border-forest-600/20 rounded-lg text-sm font-medium text-primary-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-forest-600">
+                      Teléfono de Contacto
+                    </label>
+                    <input
+                      type="tel"
+                      name="phone"
+                      defaultValue={profile?.phone || ""}
+                      placeholder="+50688888888"
+                      className="w-full px-4 py-2.5 bg-surface-light border border-forest-600/20 rounded-lg text-sm font-medium text-primary-500"
+                    />
+                  </div>
+
+                  <div className="space-y-1.5">
+                    <label className="text-xs font-bold uppercase tracking-wider text-forest-600">
+                      {t("account.emailLabel")}
+                    </label>
+                    <input
+                      type="email"
+                      defaultValue={profile?.email || user?.email || ""}
+                      disabled
+                      className="w-full px-4 py-2.5 bg-surface-light border border-forest-600/20 rounded-lg text-sm font-medium text-primary-500/80 cursor-not-allowed"
+                    />
+                  </div>
+
+                  <button
+                    type="submit"
+                    className="px-5 py-2.5 bg-primary text-white text-xs font-bold rounded-lg shadow-xs cursor-pointer"
+                  >
+                    Guardar Cambios
+                  </button>
+                </div>
+              </form>
+            )}
           </div>
         </div>
-
-        <div className="flex gap-4 border-b border-primary-100 pb-3">
-          <div className="h-5 bg-primary-100/60 rounded w-28" />
-          <div className="h-5 bg-primary-100/40 rounded w-28" />
-          <div className="h-5 bg-primary-100/40 rounded w-28" />
-        </div>
-
-        <div className="bg-surface border border-primary-100 rounded-2xl p-8 space-y-6">
-          <div className="h-6 bg-primary-100/60 rounded w-1/4 mb-4" />
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <div className="h-10 bg-primary-50 rounded-xl" />
-            <div className="h-10 bg-primary-50 rounded-xl" />
-            <div className="h-10 bg-primary-50 rounded-xl" />
-            <div className="h-10 bg-primary-50 rounded-xl" />
-          </div>
-        </div>
-      </div>
+      </main>
     </div>
   );
 }

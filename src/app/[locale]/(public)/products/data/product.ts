@@ -52,6 +52,7 @@ export type Product = {
   tags?: string[];
   active: boolean;
   isWitcherios?: boolean;
+  cover?: boolean;
 };
 
 export function getDefaultCurrency(locale: SupportedLocale): SupportedCurrency {

@@ -71,6 +71,9 @@ export default function StoreCatalog({
     if (newFilters.sortBy !== "default")
       params.set("sortBy", newFilters.sortBy);
 
+    // RESTABLECER LA PAGINACIÓN A LA PÁGINA 1 AL CAMBIAR FILTROS
+    params.set("page", "1");
+
     const queryString = params.toString();
     const newUrl = queryString ? `${pathname}?${queryString}` : pathname;
     router.replace(newUrl, { scroll: false });
@@ -149,7 +152,7 @@ export default function StoreCatalog({
   }, [products, filters, currency, locale]);
 
   return (
-    <div className="flex flex-col lg:flex-row gap-8 items-start">
+    <div className="flex flex-col bg-surface-light lg:flex-row gap-8 items-start">
       <StoreFilters
         filters={filters}
         onChange={handleFilterChange}
@@ -158,7 +161,7 @@ export default function StoreCatalog({
         subcategories={availableSubcategories}
       />
 
-      <main className="flex-1 w-full min-w-0">
+      <main className="bg-surface-light flex-1 w-full min-w-0">
         <Breadcrumbs />
         {filteredProducts.length === 0 ? (
           <div className="bg-surface border border-border rounded-xl p-12 text-center mt-4">
@@ -175,6 +178,7 @@ export default function StoreCatalog({
         ) : (
           <div className="mt-4">
             <ProductViewGrid
+              key={`${filters.search}-${filters.categories.join(",")}-${filters.sortBy}-${filters.onlyInStock}-${filters.onlyOnSale}-${filters.badge}`}
               title={title}
               subtitle={subtitle}
               products={filteredProducts}

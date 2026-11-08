@@ -1,8 +1,15 @@
+// Ruta: src/app/[locale]/(public)/checkout/components/CartDrawer.tsx
 "use client";
 
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import Image from "next/image";
-import { useRouter, useParams, useSearchParams } from "next/navigation";
+import {
+  useRouter,
+  useParams,
+  useSearchParams,
+  usePathname,
+} from "next/navigation";
 import { useTranslations } from "next-intl";
 import { useAuth } from "@/context/AuthContext";
 import { useCart } from "../hooks/useCart";
@@ -19,10 +26,12 @@ import {
   MinusIcon,
   ShoppingCart,
 } from "lucide-react";
+import Link from "next/link";
 
 export function CartDrawer() {
   const t = useTranslations("Cart");
   const { user } = useAuth();
+  const pathname = usePathname();
   const {
     items,
     isOpen,
@@ -33,11 +42,11 @@ export function CartDrawer() {
     isHydrated,
   } = useCart();
 
-  const [isSubmitting, setIsSubmitting] = useState(false);
   const router = useRouter();
   const params = useParams();
   const searchParams = useSearchParams();
 
+  const isCheckoutPage = pathname?.includes("/checkout");
   const locale = ((params?.locale as string) || "es") as SupportedLocale;
   const currencyParam = searchParams
     ?.get("currency")
@@ -45,15 +54,16 @@ export function CartDrawer() {
   const activeCurrency = currencyParam || getDefaultCurrency(locale);
 
   useEffect(() => {
-    if (isOpen) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
+    if (isOpen) document.body.style.overflow = "hidden";
+    else document.body.style.overflow = "";
     return () => {
       document.body.style.overflow = "";
     };
   }, [isOpen]);
+
+  useEffect(() => {
+    if (isCheckoutPage && isOpen) closeCart();
+  }, [isCheckoutPage, isOpen, closeCart]);
 
   if (!isHydrated) return null;
 
@@ -62,107 +72,72 @@ export function CartDrawer() {
     return sum + itemPrice * item.quantity;
   }, 0);
 
-  const handleProceedToPayment = async () => {
-    if (isSubmitting || items.length === 0) return;
-    setIsSubmitting(true);
-
-    try {
-      const userId = user?.uid || "USER_TEMP_ID";
-
-      const response = await fetch(
-        `${process.env.NEXT_PUBLIC_API_URL}/checkout-session`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            userId,
-            currency: activeCurrency,
-            locale,
-            items: items.map((item) => ({
-              productId: item.productId,
-              variantId: item.variantId,
-              quantity: item.quantity,
-            })),
-          }),
-        },
-      );
-
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "Error");
-
+  const handleProceedToPayment = () => {
+    if (!user) {
       closeCart();
-      router.push(`/${locale}/checkout/${data.orderId}`);
-    } catch (error: unknown) {
-      alert(
-        error instanceof Error
-          ? error.message
-          : "Ocurrió un error al procesar el carrito.",
-      );
-    } finally {
-      setIsSubmitting(false);
+      router.push(`/${locale}/login?redirect=/cart`);
+      return;
     }
+
+    if (items.length === 0) return;
+
+    // Redirección inmediata cerrando la vista para evitar estados deshabilitados permanentes
+    closeCart();
+    router.push(`/${locale}/checkout/details?currency=${activeCurrency}`);
   };
 
-  return (
+  return createPortal(
     <div
-      className={`fixed inset-0 z-50 transition-all duration-300 ${
-        isOpen ? "pointer-events-auto" : "pointer-events-none"
-      }`}
+      className={`fixed inset-0 z-50 transition-all duration-300 ${isOpen ? "pointer-events-auto" : "pointer-events-none"}`}
     >
-      {/* 1. Backdrop */}
       <div
         onClick={closeCart}
-        className={`fixed inset-0 bg-surface-dark/80 backdrop-blur-sm transition-opacity duration-300 ${
-          isOpen ? "opacity-100" : "opacity-0"
-        }`}
+        className={`fixed inset-0 bg-black/60 backdrop-blur-xs transition-opacity duration-300 ${isOpen ? "opacity-100" : "opacity-0"}`}
       />
 
-      {/* 2. Panel Deslizante */}
       <div
-        className={`fixed inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface shadow-2xl border-l border-border transition-transform duration-300 ease-in-out ${
-          isOpen ? "translate-x-0" : "translate-x-full"
-        }`}
+        className={`fixed inset-y-0 right-0 flex w-full max-w-md flex-col bg-surface-light shadow-2xl transition-transform duration-300 ease-in-out ${isOpen ? "translate-x-0" : "translate-x-full"}`}
       >
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-border px-6 py-4">
-          <div className="flex items-center gap-2">
+        <div className="flex items-center justify-between border-b border-primary-600/30 px-5 py-3.5 bg-primary text-white shrink-0">
+          <div className="flex items-center gap-2.5">
             <ShoppingCart className="h-5 w-5 text-gold" />
-            <h2 className="font-heading text-lg font-bold text-foreground">
+            <h2 className="font-heading text-lg font-bold tracking-wide text-white">
               {t("title")}
             </h2>
-            <span className="rounded-full bg-surface-dark border border-border px-2.5 py-0.5 text-xs font-bold text-gold">
+            <span className="rounded-full bg-white/10 border border-white/20 px-2.5 py-0.5 text-xs font-bold text-gold">
               {totalItems}
             </span>
           </div>
-
           <button
             onClick={closeCart}
             aria-label={t("closeCart")}
-            className="rounded-full p-2 text-foreground-muted transition-colors hover:bg-surface-hover hover:text-foreground"
+            className="rounded-full p-1.5 text-white/80 hover:bg-white/10 hover:text-white cursor-pointer"
           >
             <XIcon className="h-5 w-5" />
           </button>
         </div>
 
         {/* Lista de Productos */}
-        <div className="flex-1 overflow-y-auto px-6 divide-y divide-border-subtle scrollbar-thin">
+        <div className="flex-1 overflow-y-auto px-5 divide-y divide-forest-600/10 scrollbar-thin">
           {items.length === 0 ? (
             <div className="flex h-full flex-col items-center justify-center py-12 text-center">
-              <div className="flex h-16 w-16 items-center justify-center rounded-full bg-surface-dark border border-border text-foreground-muted">
-                <ShoppingCart className="h-8 w-8" />
+              <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-surface-light border border-forest-600/20 text-forest-600/50">
+                <ShoppingCart className="h-7 w-7" />
               </div>
-              <h3 className="mt-4 text-base font-bold text-foreground">
+              <h3 className="mt-4 text-base font-bold text-forest-600">
                 {t("emptyTitle")}
               </h3>
-              <p className="mt-1 text-xs text-foreground-muted">
+              <p className="mt-1 text-xs text-primary-500">
                 {t("emptySubtitle")}
               </p>
-              <button
+              <Link
                 onClick={closeCart}
-                className="mt-6 rounded-md bg-primary-500 px-6 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs transition-all hover:bg-primary-600"
+                href="/store"
+                className="mt-6 rounded-lg bg-primary px-5 py-2.5 text-xs font-bold uppercase tracking-wider text-white shadow-xs hover:bg-primary-600 cursor-pointer"
               >
                 {t("exploreProducts")}
-              </button>
+              </Link>
             </div>
           ) : (
             items.map((item) => {
@@ -175,7 +150,7 @@ export function CartDrawer() {
                   key={`${item.productId}-${item.variantId || ""}`}
                   className="flex gap-4 py-4"
                 >
-                  <div className="relative h-20 w-20 shrink-0 overflow-hidden rounded-md bg-surface-dark border border-border/50">
+                  <div className="relative h-16 w-16 shrink-0 overflow-hidden rounded-lg bg-surface-light border border-forest-600/20">
                     {product.image ? (
                       <Image
                         src={product.image}
@@ -184,7 +159,7 @@ export function CartDrawer() {
                         className="object-cover"
                       />
                     ) : (
-                      <div className="flex h-full w-full items-center justify-center text-[10px] text-foreground-muted font-sans">
+                      <div className="flex h-full w-full items-center justify-center text-[10px] text-primary-500 font-sans">
                         {t("noImage")}
                       </div>
                     )}
@@ -192,27 +167,24 @@ export function CartDrawer() {
 
                   <div className="flex flex-1 flex-col justify-between">
                     <div className="flex items-start justify-between gap-2">
-                      <h4 className="line-clamp-2 text-xs font-bold text-foreground">
+                      <h4 className="line-clamp-2 text-xs font-bold text-forest-600 leading-snug">
                         {title}
                       </h4>
                       <button
                         onClick={() =>
                           removeItem(item.productId, item.variantId)
                         }
-                        className="text-foreground-muted transition-colors hover:text-red-400"
-                        aria-label={t("removeItem")}
+                        className="text-primary-500/60 hover:text-red-600 p-0.5 cursor-pointer"
                       >
                         <TrashIcon className="h-4 w-4" />
                       </button>
                     </div>
 
-                    <div className="flex items-center justify-between pt-2">
+                    <div className="flex items-center justify-between pt-1">
                       <span className="text-xs font-bold text-gold">
                         {formatPrice(price, activeCurrency, locale)}
                       </span>
-
-                      {/* Control de Cantidades */}
-                      <div className="flex items-center rounded-md border border-border bg-surface-dark">
+                      <div className="flex items-center rounded-lg border border-forest-600/30 bg-surface-light">
                         <button
                           type="button"
                           onClick={() =>
@@ -222,11 +194,11 @@ export function CartDrawer() {
                               item.variantId,
                             )
                           }
-                          className="rounded-l-md p-1 text-foreground transition-colors hover:bg-surface-hover"
+                          className="p-1 text-primary-500 hover:bg-forest-600/10 cursor-pointer"
                         >
-                          <MinusIcon className="h-3.5 w-3.5" />
+                          <MinusIcon className="h-3 w-3" />
                         </button>
-                        <span className="px-2 text-xs font-bold text-foreground">
+                        <span className="px-2.5 text-xs font-bold text-forest-600">
                           {item.quantity}
                         </span>
                         <button
@@ -238,9 +210,9 @@ export function CartDrawer() {
                               item.variantId,
                             )
                           }
-                          className="rounded-r-md p-1 text-foreground transition-colors hover:bg-surface-hover"
+                          className="p-1 text-primary-500 hover:bg-forest-600/10 cursor-pointer"
                         >
-                          <PlusIcon className="h-3.5 w-3.5" />
+                          <PlusIcon className="h-3 w-3" />
                         </button>
                       </div>
                     </div>
@@ -253,39 +225,24 @@ export function CartDrawer() {
 
         {/* Footer */}
         {items.length > 0 && (
-          <div className="border-t border-border bg-surface p-6 space-y-4">
-            <div className="space-y-1.5">
-              <div className="flex justify-between text-xs text-foreground-muted">
-                <span>{t("shipping")}</span>
-                <span className="font-semibold text-forest-600">
-                  {t("calculatedAtCheckout")}
-                </span>
-              </div>
-              <div className="flex justify-between text-base font-bold text-foreground pt-1 border-t border-border-subtle">
-                <span>{t("subtotal")}</span>
-                <span className="text-gold">
-                  {formatPrice(subtotal, activeCurrency, locale)}
-                </span>
-              </div>
+          <div className="border-t border-primary-600/30 bg-primary px-5 py-3.5 space-y-3 text-white shrink-0">
+            <div className="flex justify-between items-center text-sm font-bold">
+              <span className="text-white/90">{t("subtotal")}</span>
+              <span className="text-gold text-base">
+                {formatPrice(subtotal, activeCurrency, locale)}
+              </span>
             </div>
 
             <button
               onClick={handleProceedToPayment}
-              disabled={isSubmitting}
-              className="w-full flex items-center justify-center py-3.5 bg-primary-500 text-white font-bold text-xs uppercase tracking-wider rounded-md hover:bg-primary-600 active:scale-[0.99] transition-all disabled:opacity-50 shadow-md"
+              className="w-full flex items-center justify-center py-2.5 bg-forest-600 text-white font-bold text-xs uppercase tracking-wider rounded-md hover:bg-forest-600/90 active:scale-[0.99] transition-all shadow-sm cursor-pointer"
             >
-              {isSubmitting ? (
-                <div className="flex items-center gap-2">
-                  <div className="h-4 w-4 animate-spin rounded-full border-2 border-white border-t-transparent" />
-                  <span>{t("processing")}</span>
-                </div>
-              ) : (
-                t("proceedToPayment")
-              )}
+              {!user ? "Iniciar Sesión para Pagar" : t("proceedToPayment")}
             </button>
           </div>
         )}
       </div>
-    </div>
+    </div>,
+    document.body,
   );
 }

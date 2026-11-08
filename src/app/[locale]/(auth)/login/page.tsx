@@ -2,29 +2,28 @@
 
 import { useState } from "react";
 import { useRouter, useParams } from "next/navigation";
-import {
-  loginWithEmail,
-  loginWithGoogle,
-  loginWithApple,
-} from "@/lib/firebase/authServices";
+import { useTranslations } from "next-intl";
+import { loginWithEmail, loginWithGoogle } from "@/lib/firebase/authServices";
 import { formatFirebaseAuthError } from "@/lib/firebase/authErrors";
 import Link from "next/link";
 import Image from "next/image";
+import { SparkleIcon, Mail, Lock, Eye, EyeOff, ArrowRight } from "lucide-react";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 export default function LoginPage() {
+  const t = useTranslations("Auth.login");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPassword, setShowPassword] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
   const [googleLoading, setGoogleLoading] = useState(false);
-  const [appleLoading, setAppleLoading] = useState(false);
 
   const router = useRouter();
   const params = useParams();
   const locale = (params?.locale as string) || "es";
 
-  const isAnyLoading = loading || googleLoading || appleLoading;
+  const isAnyLoading = loading || googleLoading;
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -41,7 +40,7 @@ export default function LoginPage() {
     }
   };
 
-  const handleGoogleLogin = async () => {
+  /** const handleGoogleLogin = async () => {
     try {
       setError(null);
       setGoogleLoading(true);
@@ -52,75 +51,67 @@ export default function LoginPage() {
     } finally {
       setGoogleLoading(false);
     }
-  };
-
-  const handleAppleLogin = async () => {
-    try {
-      setError(null);
-      setAppleLoading(true);
-      await loginWithApple();
-      router.push(`/${locale}`);
-    } catch (err: unknown) {
-      setError(formatFirebaseAuthError(err));
-    } finally {
-      setAppleLoading(false);
-    }
-  };
+  }; */
 
   return (
-    <div className="min-h-screen flex items-center justify-center px-4 py-4 sm:py-6 bg-linear-to-b from-primary-50/40 via-background to-background">
-      <div className="w-full max-w-md bg-surface p-6 sm:px-10 rounded-2xl border border-primary-100 shadow-xl shadow-primary-900/5 transition-all">
-        {/* Encabezado con Logo y Marca */}
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-surface-dark overflow-hidden select-none">
+      <div className="absolute top-6 right-6 z-20">
+        <LanguageSwitcher />
+      </div>
+
+      <Image
+        src="/HERO8.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        draggable={false}
+        className="blur-xs object-cover object-center z-0 pointer-events-none select-none"
+      />
+
+      <div
+        className="absolute inset-0 bg-linear-to-b from-surface-dark/80 via-surface-dark/60 to-surface-dark/95 z-0 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 w-full max-w-md bg-surface/90 backdrop-blur-xl p-8 sm:p-10 rounded-2xl border border-border shadow-2xl shadow-surface-dark/90 transition-all">
         <div className="flex flex-col items-center text-center mb-8">
-          <Link href={`/${locale}`} className="inline-block group">
+          <Link href={`/${locale}`} className="inline-block group mb-2">
             <Image
               src="/LOGO_SOMBRERO_SIN_FONDO.png"
-              width={128}
-              height={128}
-              alt="Logo"
-              className="h-48 w-auto object-contain transition-transform group-hover:scale-105"
+              width={110}
+              height={110}
+              alt="Witcherios Logo"
+              className="h-32 w-auto object-contain transition-transform duration-300 group-hover:scale-105 filter drop-shadow-[0_4px_12px_rgba(0,0,0,0.5)]"
               priority
             />
           </Link>
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-primary-900 tracking-tight">
-            Bienvenido de nuevo
+          <h1 className="text-3xl font-heading font-bold text-foreground tracking-wider">
+            {t("title")}
           </h1>
-          <p className="text-xs sm:text-sm text-foreground/60 mt-1.5">
-            Ingresa a tu cuenta para continuar con tus compras
+          <p className="flex items-center justify-center gap-2 text-xs sm:text-sm text-foreground-muted mt-2">
+            <SparkleIcon className="w-3.5 h-3.5 text-gold shrink-0" />
+            <span>{t("subtitle")}</span>
+            <SparkleIcon className="w-3.5 h-3.5 text-gold shrink-0" />
           </p>
         </div>
 
-        {/* Notificación de Error */}
         {error && (
-          <div className="p-3.5 mb-6 text-xs sm:text-sm text-red-700 bg-red-50/80 border border-red-200/80 rounded-xl flex items-start gap-2.5 animate-fadeIn">
-            <svg
-              className="w-4 h-4 text-red-500 shrink-0 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+          <div className="p-3.5 mb-6 text-xs sm:text-sm text-rose-200 bg-rose-950/60 border border-rose-800/60 rounded-xl flex items-start gap-2.5">
             <span>{error}</span>
           </div>
         )}
 
-        {/* Botones de Autenticación Social */}
-        <div className="space-y-3">
-          {/* Botón Google */}
+        {/* <div className="space-y-3 mb-6">
           <button
             type="button"
             onClick={handleGoogleLogin}
             disabled={isAnyLoading}
-            className="w-full py-3 px-4 border border-primary-200 bg-surface hover:bg-surface-hover active:scale-[0.99] text-foreground font-semibold rounded-xl text-sm flex items-center justify-center gap-3 transition-all shadow-xs hover:shadow-md disabled:opacity-50 disabled:pointer-events-none"
+            className="w-full py-3 px-4 border border-border bg-surface-dark/40 hover:bg-surface-hover active:scale-[0.99] text-foreground font-heading tracking-wide rounded-xl text-sm flex items-center justify-center gap-3 transition-all shadow-md hover:border-gold/50 disabled:opacity-50 disabled:pointer-events-none"
           >
             {googleLoading ? (
-              <div className="w-5 h-5 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
+              <div className="w-5 h-5 border-2 border-gold border-t-transparent rounded-full animate-spin" />
             ) : (
               <svg className="w-5 h-5 shrink-0" viewBox="0 0 24 24">
                 <path
@@ -141,72 +132,58 @@ export default function LoginPage() {
                 />
               </svg>
             )}
-            <span>Continuar con Google</span>
+            <span className="font-sans">{t("google")}</span>
           </button>
+        </div> 
 
-          {/* Botón Apple */}
-          <button
-            type="button"
-            onClick={handleAppleLogin}
-            disabled={isAnyLoading}
-            className="w-full py-3 px-4 border border-primary-200 bg-surface hover:bg-surface-hover active:scale-[0.99] text-foreground font-semibold rounded-xl text-sm flex items-center justify-center gap-3 transition-all shadow-xs hover:shadow-md disabled:opacity-50 disabled:pointer-events-none"
-          >
-            {appleLoading ? (
-              <div className="w-5 h-5 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
-            ) : (
-              <svg
-                className="w-5 h-5 shrink-0 fill-current"
-                viewBox="0 0 24 24"
-              >
-                <path d="M18.71 19.5c-.83 1.24-1.71 2.45-3.05 2.47-1.34.03-1.77-.79-3.29-.79-1.53 0-2 .77-3.27.82-1.31.05-2.3-1.32-3.14-2.53C4.25 17 2.94 12.45 4.7 9.39c.87-1.52 2.43-2.48 4.12-2.51 1.28-.02 2.5.87 3.29.87.78 0 2.26-1.07 3.81-.91.65.03 2.47.26 3.64 1.98-.09.06-2.17 1.28-2.15 3.81.03 3.02 2.65 4.03 2.68 4.04-.03.07-.42 1.44-1.38 2.83M15.97 6.09c.66-.8 1.11-1.92.99-3.04-.96.04-2.13.64-2.82 1.44-.61.71-1.14 1.86-1 2.97 1.08.08 2.17-.57 2.83-1.37z" />
-              </svg>
-            )}
-            <span>Continuar con Apple</span>
-          </button>
-        </div>
-
-        {/* Separador Visual */}
         <div className="relative my-6">
           <div className="absolute inset-0 flex items-center">
-            <div className="w-full border-t border-primary-100" />
+            <div className="w-full border-t border-border" />
           </div>
-          <div className="relative flex justify-center text-xs uppercase tracking-wider">
-            <span className="bg-surface px-3 text-foreground/40 font-medium">
-              o con correo
+          <div className="relative flex justify-center text-xs uppercase tracking-widest">
+            <span className="bg-surface px-3 text-foreground-muted font-sans">
+              {t("orEmail")}
             </span>
           </div>
-        </div>
+        </div> */}
 
-        {/* Formulario Tradicional */}
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-primary-900/70">
-              Correo Electrónico
+            <label className="text-xs font-sans uppercase tracking-wider text-gold">
+              {t("email")}
             </label>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@email.com"
-              className="w-full px-4 py-3 bg-surface border border-primary-200 rounded-xl text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all shadow-xs"
-            />
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
+                <Mail className="w-4 h-4" />
+              </span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("emailPlaceholder")}
+                className="w-full pl-10 pr-4 py-3 bg-surface-dark/60 border border-border rounded-xl text-sm text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all shadow-inner"
+              />
+            </div>
           </div>
 
           <div className="space-y-1.5">
             <div className="flex items-center justify-between">
-              <label className="text-xs font-bold uppercase tracking-wider text-primary-900/70">
-                Contraseña
+              <label className="text-xs font-sans uppercase tracking-wider text-gold">
+                {t("password")}
               </label>
               <Link
                 href={`/${locale}/forgot-password`}
-                className="text-xs font-medium text-primary-700 hover:text-primary-900 transition-colors"
+                className="text-xs font-sans text-foreground-muted hover:text-gold transition-colors"
               >
-                ¿Olvidaste tu contraseña?
+                {t("forgotPassword")}
               </Link>
             </div>
             <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
+                <Lock className="w-4 h-4" />
+              </span>
               <input
                 type={showPassword ? "text" : "password"}
                 required
@@ -214,56 +191,20 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 placeholder="••••••••"
-                className="w-full px-4 py-3 pr-11 bg-surface border border-primary-200 rounded-xl text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all shadow-xs"
+                className="w-full pl-10 pr-11 py-3 bg-surface-dark/60 border border-border rounded-xl text-sm text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all shadow-inner"
               />
               <button
                 type="button"
                 onClick={() => setShowPassword(!showPassword)}
-                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-foreground/40 hover:text-foreground/70 transition-colors p-1"
+                className="absolute right-3.5 top-1/2 -translate-y-1/2 text-foreground-muted hover:text-foreground transition-colors p-1"
                 aria-label={
                   showPassword ? "Ocultar contraseña" : "Mostrar contraseña"
                 }
               >
                 {showPassword ? (
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858-5.908a10.018 10.018 0 013.68-.763c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m-4.692-4.692a3 3 0 00-4.243-4.243"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M3 3l18 18"
-                    />
-                  </svg>
+                  <EyeOff className="w-4 h-4" />
                 ) : (
-                  <svg
-                    className="w-4 h-4"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"
-                    />
-                    <path
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                      strokeWidth={2}
-                      d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"
-                    />
-                  </svg>
+                  <Eye className="w-4 h-4" />
                 )}
               </button>
             </div>
@@ -272,37 +213,38 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={isAnyLoading}
-            className="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.99] text-white font-semibold rounded-xl text-sm transition-all shadow-md shadow-primary-600/20 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 mt-2"
+            className="w-full mt-2 py-3.5 px-4 bg-primary hover:bg-primary-500 text-foreground font-sans tracking-wide rounded-xl text-sm transition-all shadow-lg border border-gold/40 hover:border-gold disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 group"
           >
             {loading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Iniciando sesión...</span>
+                <div className="w-4 h-4 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                <span>{t("submitting")}</span>
               </>
             ) : (
-              <span>Iniciar Sesión</span>
+              <>
+                <span>{t("submit")}</span>
+                <ArrowRight className="w-4 h-4 text-gold transition-transform duration-300 group-hover:translate-x-1" />
+              </>
             )}
           </button>
         </form>
 
-        {/* Cambio a Registro */}
-        <p className="mt-6 text-center text-xs sm:text-sm text-foreground/70">
-          ¿Aún no tienes cuenta?{" "}
+        <p className="mt-6 text-center text-xs sm:text-sm text-foreground-muted">
+          {t("noAccount")}{" "}
           <Link
             href={`/${locale}/register`}
-            className="font-semibold text-primary-700 hover:text-primary-900 hover:underline transition-colors"
+            className="font-sans text-gold hover:underline transition-colors"
           >
-            Regístrate aquí
+            {t("registerLink")}
           </Link>
         </p>
 
-        {/* Botón de Salida a la Tienda */}
-        <div className="mt-6 pt-5 border-t border-primary-100/60 text-center">
+        <div className="mt-6 pt-5 border-t border-border text-center">
           <Link
             href={`/${locale}`}
-            className="w-full inline-flex items-center justify-center py-2.5 px-4 text-xs font-semibold text-foreground/70 hover:text-primary-900 bg-primary-50/50 hover:bg-primary-100/60 rounded-xl transition-all border border-primary-200/50"
+            className="w-full inline-flex items-center justify-center py-2.5 px-4 text-xs font-sans text-foreground-muted hover:text-foreground bg-surface-dark/40 hover:bg-surface-hover rounded-xl transition-all border border-border/60"
           >
-            Continuar sin iniciar sesión
+            {t("continueWithoutSession")}
           </Link>
         </div>
       </div>

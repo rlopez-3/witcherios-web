@@ -137,11 +137,11 @@ export function Breadcrumbs({
               className="inline-flex items-center capitalize"
             >
               {index > 0 && (
-                <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray-400 shrink-0" />
+                <ChevronRight className="w-3.5 h-3.5 mx-1 text-gray shrink-0" />
               )}
 
               {isLast || !item.href ? (
-                <span className="text-primary-900 font-semibold truncate max-w-50 sm:max-w-xs">
+                <span className="text-primary-500 font-semibold truncate max-w-50 sm:max-w-xs">
                   {index === 0 ? (
                     <span className="flex items-center gap-1 normal-case">
                       <Home className="w-3.5 h-3.5" />

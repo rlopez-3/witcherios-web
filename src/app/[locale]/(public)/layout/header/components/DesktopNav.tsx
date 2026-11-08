@@ -2,6 +2,7 @@
 
 import Link from "next/link";
 import { useLocale } from "next-intl";
+import { useState } from "react";
 import { CATEGORIES } from "../types/categories";
 
 type DesktopNavProps = {
@@ -20,9 +21,10 @@ function buildUrl(
 
 export function DesktopNav({ t }: DesktopNavProps) {
   const locale = useLocale();
+  const [activeDropdown, setActiveDropdown] = useState<string | null>(null);
 
   return (
-    <nav className="hidden lg:flex h-full items-center justify-center gap-8 flex-1">
+    <nav className="hidden lg:flex h-full items-center justify-center gap-8 flex-1 relative">
       <ul className="flex h-full gap-8">
         {CATEGORIES.map((category, categoryIndex) => {
           const categoryKey =
@@ -32,26 +34,44 @@ export function DesktopNav({ t }: DesktopNavProps) {
           );
 
           const categoryHref = buildUrl(locale, categoryKey);
+          const columnCount = category.items?.length || 1;
+
+          const gridColsMap: Record<number, string> = {
+            1: "grid-cols-1",
+            2: "grid-cols-2",
+            3: "grid-cols-3",
+            4: "grid-cols-4",
+            5: "grid-cols-5",
+          };
+          const gridColsClass = gridColsMap[columnCount] || "grid-cols-5";
+          const isOpen = activeDropdown === categoryKey;
 
           return (
             <li
               key={categoryKey || `category-${categoryIndex}`}
-              className="group relative h-full flex items-center"
+              className="relative h-full flex items-center"
+              onMouseEnter={() =>
+                hasSubcategories && setActiveDropdown(categoryKey)
+              }
+              onMouseLeave={() => setActiveDropdown(null)}
             >
               <Link
                 href={categoryHref}
-                className="text-xs font-semibold tracking-wider uppercase text-foreground-muted px-2 py-2 relative overflow-hidden group-hover:text-gold transition-colors font-sans"
+                onClick={() => setActiveDropdown(null)}
+                className="text-xs font-semibold tracking-wider uppercase text-foreground-muted px-2 py-2 relative overflow-hidden hover:text-gold transition-colors font-sans"
               >
                 {t(`nav.${categoryKey}`)}
-                <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-gold -translate-x-1/2 transition-all duration-300 ease-out group-hover:w-full" />
+                <span className="absolute bottom-0 left-1/2 w-0 h-0.5 bg-gold -translate-x-1/2 transition-all duration-300 ease-out hover:w-full" />
               </Link>
 
-              {/* Mega menú desplegable con puente de hover de 850px */}
-              {hasSubcategories && (
-                <div className="absolute top-full left-1/2 -translate-x-1/2 w-212.5 max-w-[90vw] pt-2 opacity-0 invisible group-hover:opacity-100 group-hover:visible transition-all duration-200 ease-in-out z-50">
-                  <div className="bg-surface border border-border shadow-2xl rounded-b-xl overflow-hidden p-8 flex gap-8">
-                    {/* Columnas organizadas */}
-                    <div className="flex-1 grid grid-cols-2 md:grid-cols-3 gap-6">
+              {/* Mega menú en tema claro con cierre automático al hacer clic */}
+              {hasSubcategories && isOpen && (
+                <div className="absolute top-full left-1/2 -translate-x-1/2 pt-2 z-50 animate-in fade-in-50 zoom-in-95 duration-150">
+                  <div className="bg-surface-light border border-forest-600/30 shadow-xl rounded-2xl overflow-hidden p-6 w-max max-w-[94vw] lg:max-w-[1100px]">
+                    {/* Grid adaptativo con espaciado óptimo */}
+                    <div
+                      className={`grid ${gridColsClass} gap-x-6 gap-y-6 items-start`}
+                    >
                       {category.items?.map((subCategory) => {
                         const subKey =
                           typeof subCategory === "string"
@@ -88,16 +108,19 @@ export function DesktopNav({ t }: DesktopNavProps) {
                             : [];
 
                         return (
-                          <div key={subKey} className="space-y-3">
+                          <div key={subKey} className="space-y-2 min-w-[160px]">
+                            {/* Título de la subcategoría en forest-600 */}
                             <Link
                               href={subHref}
-                              className="text-xs font-bold tracking-wider uppercase text-foreground border-b border-border-subtle pb-2 block hover:text-gold transition-colors font-sans"
+                              onClick={() => setActiveDropdown(null)}
+                              className="text-xs font-bold tracking-wide uppercase text-forest-600 border-b border-forest-600/20 pb-1.5 block hover:text-gold transition-colors font-sans"
                             >
                               {t(`${categoryKey}.${subKey}.title`)}
                             </Link>
 
+                            {/* Lista de elementos en primary-500 */}
                             {subItems.length > 0 && (
-                              <ul className="space-y-2">
+                              <ul className="space-y-1.5">
                                 {subItems.map((itemSlug) => {
                                   const itemKey =
                                     typeof itemSlug === "string"
@@ -153,7 +176,8 @@ export function DesktopNav({ t }: DesktopNavProps) {
                                     <li key={itemKey}>
                                       <Link
                                         href={itemHref}
-                                        className="text-xs text-foreground-muted hover:text-gold hover:translate-x-1 inline-block transition-all font-sans"
+                                        onClick={() => setActiveDropdown(null)}
+                                        className="text-xs text-primary-500 hover:text-gold hover:translate-x-1 inline-block transition-all font-sans font-medium leading-snug"
                                       >
                                         {t(
                                           `${categoryKey}.${subKey}.${itemKey}`,
@@ -167,16 +191,6 @@ export function DesktopNav({ t }: DesktopNavProps) {
                           </div>
                         );
                       })}
-                    </div>
-
-                    {/* Banner lateral destacado */}
-                    <div className="w-48 bg-surface-dark border border-border/60 rounded-lg p-6 flex flex-col justify-end shrink-0">
-                      <span className="text-[10px] font-semibold uppercase tracking-wider text-gold mb-2 font-sans">
-                        Destacado
-                      </span>
-                      <span className="text-base font-heading font-semibold text-foreground">
-                        {t(`nav.${categoryKey}`)}
-                      </span>
                     </div>
                   </div>
                 </div>

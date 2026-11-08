@@ -8,7 +8,7 @@ import type {
   SupportedCurrency,
   SupportedLocale,
 } from "@/app/[locale]/(public)/products/data/product";
-import { ChevronLeft, ChevronRight } from "@/icons/icons";
+import { ChevronLeft, ChevronRight, SparkleIcon } from "lucide-react";
 
 type CarouselProps = {
   title: string;
@@ -26,77 +26,83 @@ export default function ProductCarousel({
   const t = useTranslations("Product");
   const locale = useLocale() as SupportedLocale;
 
-  const trackRef = useRef<HTMLDivElement>(null);
-  const [canLeft, setCanLeft] = useState(false);
-  const [canRight, setCanRight] = useState(true);
+  const scrollContainerRef = useRef<HTMLDivElement>(null);
+  const [canScrollLeft, setCanScrollLeft] = useState(false);
+  const [canScrollRight, setCanScrollRight] = useState(true);
 
-  const updateArrows = () => {
-    const el = trackRef.current;
+  const checkScrollability = () => {
+    const el = scrollContainerRef.current;
     if (!el) return;
-    setCanLeft(el.scrollLeft > 2);
-    setCanRight(Math.ceil(el.scrollLeft + el.clientWidth) < el.scrollWidth - 2);
+    setCanScrollLeft(el.scrollLeft > 5);
+    setCanScrollRight(el.scrollLeft < el.scrollWidth - el.clientWidth - 5);
   };
 
   useEffect(() => {
-    updateArrows();
-    const el = trackRef.current;
+    checkScrollability();
+    const el = scrollContainerRef.current;
     if (!el) return;
 
-    el.addEventListener("scroll", updateArrows, { passive: true });
-    window.addEventListener("resize", updateArrows);
+    el.addEventListener("scroll", checkScrollability, { passive: true });
+    window.addEventListener("resize", checkScrollability);
 
     return () => {
-      el.removeEventListener("scroll", updateArrows);
-      window.removeEventListener("resize", updateArrows);
+      el.removeEventListener("scroll", checkScrollability);
+      window.removeEventListener("resize", checkScrollability);
     };
   }, [products]);
 
-  const scroll = (dir: 1 | -1) => {
-    const el = trackRef.current;
+  const scroll = (direction: "left" | "right") => {
+    const el = scrollContainerRef.current;
     if (!el) return;
-    const card = el.querySelector<HTMLElement>("[data-card]");
-    if (!card) return;
-
-    const computedGap = parseFloat(getComputedStyle(el).gap) || 16;
-    const step = card.offsetWidth + computedGap;
-
-    const scrollAmount = Math.max(step, el.clientWidth - step);
-
-    el.scrollBy({ left: dir * scrollAmount, behavior: "smooth" });
+    const scrollAmount = direction === "left" ? -340 : 340;
+    el.scrollBy({ left: scrollAmount, behavior: "smooth" });
   };
 
   if (!products || products.length === 0) return null;
 
   return (
-    <section className="w-full bg-background font-sans">
+    <section className="w-full bg-background py-6 font-sans">
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-8">
-        <div className="mb-3 md:mb-4">
+        <div className="mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between">
           <div className="flex max-w-2xl flex-col gap-1">
-            <h2 className="font-heading text-xl font-bold tracking-wider text-foreground sm:text-2xl md:text-3xl">
-              {title}
-            </h2>
+            <div className="flex max-w-2xl flex-row items-center gap-2">
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+              <h2 className="font-heading text-3xl font-bold tracking-wider text-foreground sm:text-2xl md:text-3xl">
+                {title}
+              </h2>
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+            </div>
             {subtitle && (
               <p className="text-sm font-sans text-foreground-muted md:text-base">
                 {subtitle}
               </p>
             )}
           </div>
+          <div className="hidden sm:flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => scroll("left")}
+              disabled={!canScrollLeft}
+              aria-label={t("prev")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+            >
+              <ChevronLeft className="h-4 w-4" />
+            </button>
+            <button
+              type="button"
+              onClick={() => scroll("right")}
+              disabled={!canScrollRight}
+              aria-label={t("next")}
+              className="flex h-9 w-9 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+            >
+              <ChevronRight className="h-4 w-4" />
+            </button>
+          </div>
         </div>
-
         <div className="relative w-full">
-          <button
-            type="button"
-            aria-label={t("prev")}
-            disabled={!canLeft}
-            onClick={() => scroll(-1)}
-            className="absolute -left-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:scale-105 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-0 md:flex lg:-left-4 lg:h-10 lg:w-10"
-          >
-            <ChevronLeft className="h-4 w-4 transition-transform hover:-translate-x-0.5" />
-          </button>
-
           <div
-            ref={trackRef}
-            className="scrollbar-hide flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-4 pt-1 md:gap-4"
+            ref={scrollContainerRef}
+            className="flex snap-x snap-mandatory gap-3 overflow-x-auto scroll-smooth pb-4 pt-1 scrollbar-hide md:gap-4 touch-pan-x"
           >
             {products.map((product) => (
               <div
@@ -112,16 +118,6 @@ export default function ProductCarousel({
               </div>
             ))}
           </div>
-
-          <button
-            type="button"
-            aria-label={t("next")}
-            disabled={!canRight}
-            onClick={() => scroll(1)}
-            className="absolute -right-3 top-1/2 z-10 hidden h-9 w-9 -translate-y-1/2 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:scale-105 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-0 md:flex lg:-right-4 lg:h-10 lg:w-10"
-          >
-            <ChevronRight className="h-4 w-4 transition-transform hover:translate-x-0.5" />
-          </button>
         </div>
       </div>
     </section>

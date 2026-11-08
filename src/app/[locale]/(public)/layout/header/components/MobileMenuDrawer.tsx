@@ -4,9 +4,10 @@ import { useState, useEffect, useCallback } from "react";
 import Image from "next/image";
 import Link from "next/link";
 import { useParams } from "next/navigation";
-import { XIcon, ChevronRight, UserIcon, LogOutIcon } from "@/icons/icons";
+import { XIcon, UserIcon } from "@/icons/icons";
 import { useAuth } from "@/context/AuthContext";
 import { CATEGORIES } from "../types/categories";
+import { ChevronRight, ChevronLeft } from "lucide-react";
 
 type Props = {
   isOpen: boolean;
@@ -43,24 +44,6 @@ function buildUrl(
   return `/${locale}/${cleanSegments.join("/")}`;
 }
 
-function ChevronLeftIcon({ className = "w-5 h-5" }: { className?: string }) {
-  return (
-    <svg
-      className={className}
-      fill="none"
-      stroke="currentColor"
-      viewBox="0 0 24 24"
-    >
-      <path
-        strokeLinecap="round"
-        strokeLinejoin="round"
-        strokeWidth={2}
-        d="M15 19l-7-7 7-7"
-      />
-    </svg>
-  );
-}
-
 export function MobileMenuDrawer({
   isOpen,
   onClose,
@@ -68,7 +51,7 @@ export function MobileMenuDrawer({
   onSwitchLanguage,
   t,
 }: Props) {
-  const { user, logout } = useAuth();
+  const { user } = useAuth();
   const params = useParams();
   const locale = (params?.locale as string) || "es";
 
@@ -143,20 +126,22 @@ export function MobileMenuDrawer({
                 className="p-1.5 -ml-1.5 text-foreground hover:bg-surface-hover rounded-full transition-colors flex items-center justify-center shrink-0"
                 aria-label="Regresar"
               >
-                <ChevronLeftIcon className="w-5 h-5" />
+                <ChevronLeft />
               </button>
               <span className="font-heading font-bold text-sm text-foreground truncate">
                 {headerTitle}
               </span>
             </div>
           ) : (
-            <Image
-              src="/LOGO_SOMBRERO_SIN_FONDO.png"
-              width={120}
-              height={120}
-              alt={t("logo")}
-              className="h-auto w-auto object-contain"
-            />
+            <div className="flex justify-center items-center overflow-hidden">
+              <Image
+                src="/LOGO_VACIADO_SIN_FONDO.png"
+                width={120}
+                height={120}
+                alt={t("logo")}
+                className="h-auto w-auto object-contain"
+              />
+            </div>
           )}
 
           <button
@@ -240,9 +225,9 @@ export function MobileMenuDrawer({
               <Link
                 href={currentCategoryLevel.categoryHref}
                 onClick={handleClose}
-                className="block px-4 py-3 text-xs font-bold tracking-wider uppercase text-gold bg-surface-dark rounded-xl hover:bg-surface-hover transition-colors mb-3 border border-border/60"
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-bold tracking-wider uppercase text-foreground hover:bg-surface-hover hover:text-gold rounded-xl transition-colors text-left"
               >
-                Ver todo en {t(`nav.${currentCategoryLevel.categoryKey}`)}
+                Ver todo
               </Link>
 
               <ul className="space-y-1">
@@ -346,7 +331,7 @@ export function MobileMenuDrawer({
               <Link
                 href={currentSubcategoryLevel.subHref}
                 onClick={handleClose}
-                className="block px-4 py-3 text-xs font-bold tracking-wider uppercase text-gold bg-surface-dark rounded-xl hover:bg-surface-hover transition-colors mb-3 border border-border/60"
+                className="w-full flex items-center justify-between px-4 py-3 text-xs font-bold tracking-wider uppercase text-foreground hover:bg-surface-hover hover:text-gold rounded-xl transition-colors text-left"
               >
                 Ver todo en{" "}
                 {t(
@@ -424,44 +409,17 @@ export function MobileMenuDrawer({
           )}
         </div>
 
-        {/* Footer: Perfil y Selector Único de Idioma */}
+        {/* Footer: Perfil / Login y Selector Único de Idioma */}
         <div className="p-6 bg-surface-dark border-t border-border space-y-4 shrink-0">
           {user ? (
-            <div className="bg-surface border border-border/80 rounded-xl p-4 shadow-xs">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="w-10 h-10 rounded-full bg-gold text-surface-dark font-bold text-sm flex items-center justify-center shrink-0">
-                  {user.displayName?.[0] || user.email?.[0] || "U"}
-                </div>
-                <div className="overflow-hidden">
-                  <p className="text-sm font-bold text-foreground truncate font-sans">
-                    {user.displayName || "Usuario"}
-                  </p>
-                  <p className="text-xs text-foreground-muted truncate font-sans">
-                    {user.email}
-                  </p>
-                </div>
-              </div>
-
-              <div className="pt-2 border-t border-border-subtle flex items-center justify-between">
-                <Link
-                  href={`/${locale}/dashboard`}
-                  onClick={handleClose}
-                  className="text-xs font-semibold text-gold hover:underline font-sans"
-                >
-                  Mi Perfil
-                </Link>
-                <button
-                  onClick={() => {
-                    logout();
-                    handleClose();
-                  }}
-                  className="text-xs font-semibold text-red-400 flex items-center gap-1 font-sans"
-                >
-                  <LogOutIcon className="w-3.5 h-3.5" />
-                  Salir
-                </button>
-              </div>
-            </div>
+            <Link
+              href={`/${locale}/profile`}
+              onClick={handleClose}
+              className="w-full flex items-center justify-center gap-2 py-3 bg-surface border border-border text-foreground font-semibold text-xs uppercase tracking-wider rounded-md hover:bg-surface-hover hover:text-gold transition-colors shadow-xs"
+            >
+              <UserIcon className="w-4 h-4 text-gold" />
+              Mi Perfil
+            </Link>
           ) : (
             <Link
               href={`/${locale}/login`}

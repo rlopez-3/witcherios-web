@@ -1,4 +1,46 @@
 {
+  "Auth": {
+    "login": {
+      "title": "Welcome back",
+      "subtitle": "Sign in to your account to continue.",
+      "google": "Continue with Google",
+      "orEmail": "or with email",
+      "email": "Email Address",
+      "emailPlaceholder": "you@email.com",
+      "password": "Password",
+      "forgotPassword": "Forgot your password?",
+      "submit": "Sign In",
+      "submitting": "Signing in...",
+      "noAccount": "Don't have an account yet?",
+      "registerLink": "Sign up here",
+      "continueWithoutSession": "Continue without signing in"
+    },
+    "register": {
+      "title": "Create your account",
+      "subtitle": "Join to manage your purchases and bookings in Witcherios",
+      "fullName": "Full Name",
+      "namePlaceholder": "John Doe",
+      "email": "Email Address",
+      "emailPlaceholder": "you@email.com",
+      "password": "Password",
+      "passwordPlaceholder": "Minimum 6 characters",
+      "submit": "Register",
+      "submitting": "Creating account...",
+      "hasAccount": "Already have an account?",
+      "loginLink": "Sign in",
+      "continueWithoutRegister": "Continue without registering"
+    },
+    "forgotPassword": {
+      "backToLogin": "Back to sign in",
+      "title": "Forgot your password?",
+      "subtitle": "Enter your registered email and we will send you a recovery link.",
+      "email": "Email Address",
+      "emailPlaceholder": "you@email.com",
+      "submit": "Send Recovery Link",
+      "submitting": "Sending link...",
+      "successMessage": "We have sent you an email with instructions to reset your password."
+    }
+  },
   "Layout": {
     "logo": "Store",
     "searchPlaceholder": "Search products or services...",
@@ -16,36 +58,49 @@
       "garden": "Garden"
     },
     "store": {
-      "esoteric": {
-        "title": "Esoteric",
-        "herramientas-de-altar": "Altar Tools",
+      "velas-esotericas": {
+        "title": "Esoteric Candles",
+        "intencion-manifestacion": "Intention & Manifestation",
+        "pareja-vinculos": "Couples & Bonds",
+        "velas-intencionadas": "Intended & Aromatic Candles",
+        "velas-basicas": "Basic Candles",
+        "limpia-proteccion": "Cleansing & Protection",
+        "veladoras-objetivo-espiritual": "Spiritual Objective Candles"
+      },
+      "artefactos": {
+        "title": "Artifacts",
         "decoracion-espiritual": "Spiritual Decor",
-        "proteccion-energetica": "Energy Protection",
+        "herramientas-de-altar": "Altar Tools",
+        "proteccion-energetica": "Energetic Protection",
         "accesorios-espirituales": "Spiritual Accessories",
-        "herramientas-rituales": "Ritual Tools",
-        "velas-intencion-manifestacion": "Intention & Manifestation Candles",
-        "magia-y-adivinacion": "Magic & Divination",
-        "velas-limpieza-proteccion-rompimiento": "Cleansing, Protection & Uncrossing Candles",
-        "velas-rituales-basicos": "Basic Ritual Candles"
+        "herramientas-rituales": "Ritual Tools"
       },
-      "herbalism": {
+      "herbolaria": {
         "title": "Herbalism",
-        "hierbas-30mg": "30g Herbs",
-        "inciensos": "Incense",
-        "sahumerios": "Smudge Bundles",
-        "mieles": "Honeys",
+        "banos-herbales": "Herbal Baths",
         "rollos-herbales": "Herbal Rolls",
-        "aguas": "Waters",
-        "banos": "Baths",
-        "aceites-rituales-1oz": "1oz Ritual Oils"
+        "sales-de-bano": "Bath Salts",
+        "aguas-esotericas": "Waters",
+        "inciensos": "Incenses",
+        "mieles": "Honeys",
+        "sahumerios": "Smudges",
+        "insumos": "Supplies",
+        "aceites-puros": "Pure Oils",
+        "aceites": "Oils",
+        "extractos": "Extracts",
+        "hierbas": "Herbs"
       },
-      "holistic": {
-        "title": "Holistic",
-        "cristales-y-minerales": "Crystals & Minerals",
-        "tarots": "Tarot Decks",
+      "infusiones": {
+        "title": "Spiritual Infusions",
+        "infusiones-espirituales": "Infusions"
+      },
+      "otros": {
+        "title": "Others",
+        "feromonas": "Pheromones",
         "pendulos": "Pendulums",
-        "oraculos": "Oracle Decks",
-        "productos-energeticos": "Energy Products"
+        "oraculos": "Oracles",
+        "cristales-y-minerales": "Crystals & Minerals",
+        "tarots": "Tarots"
       }
     },
     "services": {
@@ -67,13 +122,13 @@
   "Home": {
     "hero": {
       "title": "Witcherios",
-      "subtitle": "A magical store with everything you need for your altar and rituals. Witches, mediums, and tarot readers.",
+      "subtitle": "A magical store with everything you need for your altar and rituals.",
       "shop": "View products",
       "book": "Book a reading",
       "ritual": "Explore rituals"
     },
-    "recommendedTitle": "Recommended items",
-    "recommendedSubtitle": "A curated selection for you",
+    "blogTitle": "Blogs",
+    "recommendedTitle": "Witcherios Products",
     "eventsTitle": "Events and workshops",
     "eventsSubtitle": "Upcoming events"
   },
@@ -193,5 +248,41 @@
     "emptyMessage": "No items found to display in this section.",
     "waInfoMsg": "Hello, I am contacting you from the website and would like more information about the service: \"{name}\".",
     "waBookMsg": "Hello, I am contacting you from the website and would like to book the service: \"{name}\"."
+  },
+  "Profile": {
+    "title": "User Profile",
+    "ordersTab": "Order History",
+    "addressTab": "Delivery Details",
+    "accountTab": "Account Details",
+    "logout": "Sign Out",
+    "memberSince": "Member since",
+    "mobileOrders": "Orders",
+    "mobileAddress": "Address",
+    "mobileAccount": "Account",
+    "orders": {
+      "title": "Your Orders",
+      "subtitle": "Track the status of your purchases",
+      "empty": "You don't have any orders registered yet.",
+      "orderLabel": "Order",
+      "itemsLabel": "Items:",
+      "shippingTo": "Shipping to:",
+      "statusProcessing": "Processing",
+      "statusShipping": "Shipping",
+      "statusDelivered": "Delivered"
+    },
+    "addresses": {
+      "title": "Address Book",
+      "newAddressBtn": "New Address",
+      "defaultBadge": "Default",
+      "phone": "Phone:"
+    },
+    "account": {
+      "title": "Account Details",
+      "subtitle": "Personal information",
+      "fullNameLabel": "Full Name",
+      "emailLabel": "Email Address",
+      "saveBtn": "Save Changes",
+      "successAlert": "Changes saved successfully"
+    }
   }
 }

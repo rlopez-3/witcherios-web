@@ -1,25 +1,27 @@
+import { SupportedCurrency } from "../../products/data/product";
+
 export type OrderStatus =
-  | "pending_payment" // Orden creada, cliente en pantalla de pago
-  | "payment_failed" // Pago rechazado por la pasarela/banco
-  | "processing" // Pago exitoso, orden en almacén lista para empaque
-  | "shipped" // Paquete entregado al courier (En camino)
-  | "delivered" // Paquete entregado al cliente final
-  | "cancelled" // Orden cancelada
-  | "refunded"; // Dinero devuelto al cliente
+  | "pending_payment"
+  | "in_preparation"
+  | "shipped"
+  | "completed"
+  | "cancelled"
+  | "refunded";
 
 export interface ShippingDetails {
-  carrier?: string; // Ej: "Correos de Costa Rica", "Moovin", "Mensajería Privada"
-  trackingNumber?: string; // Ej: "CR987654321"
-  trackingUrl?: string; // Link directo de rastreo
-  shippedAt?: Date | string; // Fecha de despacho
-  deliveredAt?: Date | string; // Fecha de entrega
-  estimatedDelivery?: string; // Ej: "12 - 14 de Septiembre, 2026"
+  carrier?: string;
+  trackingNumber?: string;
+  trackingUrl?: string;
+  shippedAt?: Date | string;
+  completedAt?: Date | string;
+  estimatedDelivery?: string;
 }
 
 export interface OrderItem {
   productId: string;
   title: string;
-  price: number; // En la moneda especificada (entero / centavos)
+  price: number;
+  currency: SupportedCurrency;
   quantity: number;
 }
 
@@ -30,7 +32,7 @@ export interface OrderDocument {
   subtotal: number;
   tax: number;
   total: number;
-  currency: "CRC" | "USD";
+  currency: SupportedCurrency;
   status: OrderStatus;
   onvoPaymentIntentId: string;
   shippingDetails?: ShippingDetails;

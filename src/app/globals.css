@@ -11,17 +11,18 @@
   --color-primary-800: #a3a3d1;
   --color-primary-900: #f0d9e9;
 
-  --color-forest: #8b9b5c;
-  --color-forest-50: #1b2213;
-  --color-forest-100: #29341d;
-  --color-forest-500: #8b9b5c;
-  --color-forest-600: #a1b26e;
-  --color-forest-700: #b8c983;
+  --color-forest: #142218;
+  --color-forest-50: #0a120c;
+  --color-forest-100: #142218;
+  --color-forest-500: #3b533f;
+  --color-forest-600: #4e6b53;
+  --color-forest-700: #628468;
+  --color-forest-800: #7a9c7f;
+  --color-forest-900: #95b89a;
 
   --color-olive: #8b9b5c;
-
-  --color-gold: #d3b182;
-  --color-rose: #f0d9e9;
+  --color-gold: #7a9c7f;
+  --color-rose: #d3b182;
   --color-lavender: #a3a3d1;
 
   --color-background: #231236;
@@ -30,6 +31,7 @@
 
   --color-surface: #321b4d;
   --color-surface-dark: #190a29;
+  --color-surface-light: #f5f7f8;
   --color-surface-hover: #412363;
 
   --color-border: #522c7a;
@@ -38,6 +40,7 @@
   --font-sans: var(--font-eb-garamond), ui-serif, Georgia, serif;
   --font-heading: var(--font-cardinal), ui-serif, Georgia, serif;
   --font-brand: var(--font-misteri), sans-serif;
+  --font-medium: var(--font-eb-garamond-medium), ui-serif, Georgia, serif;
 }
 
 @utility scrollbar-hide {

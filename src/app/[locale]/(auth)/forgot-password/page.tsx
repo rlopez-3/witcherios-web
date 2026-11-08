@@ -1,12 +1,17 @@
 "use client";
 
 import { useState } from "react";
+import { useTranslations } from "next-intl";
 import { sendResetPasswordLink } from "@/lib/firebase/authServices";
 import { formatFirebaseAuthError } from "@/lib/firebase/authErrors";
 import Link from "next/link";
+import Image from "next/image";
 import { useParams } from "next/navigation";
+import { Mail, ArrowLeft } from "lucide-react";
+import LanguageSwitcher from "../components/LanguageSwitcher";
 
 export default function ForgotPasswordPage() {
+  const t = useTranslations("Auth.forgotPassword");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState<string | null>(null);
   const [error, setError] = useState<string | null>(null);
@@ -23,9 +28,7 @@ export default function ForgotPasswordPage() {
 
     try {
       await sendResetPasswordLink(email);
-      setMessage(
-        "Te hemos enviado un correo con las instrucciones para restablecer tu contraseña.",
-      );
+      setMessage(t("successMessage"));
     } catch (err: unknown) {
       setError(formatFirebaseAuthError(err));
     } finally {
@@ -34,107 +37,90 @@ export default function ForgotPasswordPage() {
   };
 
   return (
-    <div className="min-h-[calc(100vh-4rem)] flex items-center justify-center px-4 py-8 sm:py-12 bg-linear-to-b from-primary-50/40 via-background to-background">
-      <div className="w-full max-w-md bg-surface p-6 sm:p-10 rounded-2xl border border-primary-100 shadow-xl shadow-primary-900/5 transition-all">
-        {/* Encabezado con Logo y Marca */}
+    <div className="relative min-h-screen flex items-center justify-center px-4 py-12 bg-surface-dark overflow-hidden select-none">
+      <div className="absolute top-6 right-6 z-20">
+        <LanguageSwitcher />
+      </div>
+
+      <Image
+        src="/HERO8.jpg"
+        alt=""
+        fill
+        priority
+        sizes="100vw"
+        aria-hidden="true"
+        draggable={false}
+        className="blur-xs object-cover object-center z-0 pointer-events-none select-none"
+      />
+
+      <div
+        className="absolute inset-0 bg-linear-to-b from-surface-dark/80 via-surface-dark/60 to-surface-dark/95 z-0 pointer-events-none"
+        aria-hidden="true"
+      />
+
+      <div className="relative z-10 w-full max-w-md bg-surface/90 backdrop-blur-xl p-8 sm:p-10 rounded-2xl border border-border shadow-2xl shadow-surface-dark/90 transition-all">
         <div className="flex flex-col text-center mb-6">
           <Link
             href={`/${locale}/login`}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-foreground/60 hover:text-primary-900 mb-4 transition-colors"
+            className="inline-flex items-center gap-1.5 text-xs font-heading text-foreground-muted hover:text-gold mb-6 transition-colors self-start"
           >
-            <svg
-              className="w-4 h-4"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M15 19l-7-7 7-7"
-              />
-            </svg>
-            Volver al inicio de sesión
+            <ArrowLeft className="w-4 h-4" />
+            <span className="font-sans">{t("backToLogin")}</span>
           </Link>
 
-          <h1 className="text-2xl sm:text-3xl font-heading font-bold text-primary-900 tracking-tight">
-            ¿Olvidaste tu contraseña?
+          <h1 className="text-3xl font-heading font-bold text-foreground tracking-wider">
+            {t("title")}
           </h1>
-          <p className="text-xs sm:text-sm text-foreground/60 mt-1.5">
-            Ingresa tu correo registrado y te enviaremos un enlace de
-            recuperación.
+          <p className="text-xs sm:text-sm text-foreground-muted mt-2">
+            {t("subtitle")}
           </p>
         </div>
 
-        {/* Mensaje de Éxito */}
         {message && (
-          <div className="p-3.5 mb-6 text-xs sm:text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl flex items-start gap-2.5">
-            <svg
-              className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+          <div className="p-3.5 mb-6 text-xs sm:text-sm text-emerald-200 bg-emerald-950/60 border border-emerald-800/60 rounded-xl flex items-start gap-2.5">
             <span>{message}</span>
           </div>
         )}
 
-        {/* Mensaje de Error */}
         {error && (
-          <div className="p-3.5 mb-6 text-xs sm:text-sm text-red-700 bg-red-50/80 border border-red-200/80 rounded-xl flex items-start gap-2.5">
-            <svg
-              className="w-4 h-4 text-red-500 shrink-0 mt-0.5"
-              fill="none"
-              viewBox="0 0 24 24"
-              stroke="currentColor"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M12 8v4m0 4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"
-              />
-            </svg>
+          <div className="p-3.5 mb-6 text-xs sm:text-sm text-rose-200 bg-rose-950/60 border border-rose-800/60 rounded-xl flex items-start gap-2.5">
             <span>{error}</span>
           </div>
         )}
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div className="space-y-1.5">
-            <label className="text-xs font-bold uppercase tracking-wider text-primary-900/70">
-              Correo Electrónico
+            <label className="text-xs font-sans uppercase tracking-wider text-gold">
+              {t("email")}
             </label>
-            <input
-              type="email"
-              required
-              autoComplete="email"
-              value={email}
-              onChange={(e) => setEmail(e.target.value)}
-              placeholder="tu@email.com"
-              className="w-full px-4 py-3 bg-surface border border-primary-200 rounded-xl text-sm text-foreground placeholder:text-foreground/40 focus:outline-none focus:ring-2 focus:ring-primary-500/30 focus:border-primary-500 transition-all shadow-xs"
-            />
+            <div className="relative">
+              <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-foreground-muted">
+                <Mail className="w-4 h-4" />
+              </span>
+              <input
+                type="email"
+                required
+                autoComplete="email"
+                value={email}
+                onChange={(e) => setEmail(e.target.value)}
+                placeholder={t("emailPlaceholder")}
+                className="w-full pl-10 pr-4 py-3 bg-surface-dark/60 border border-border rounded-xl text-sm text-foreground placeholder:text-foreground-muted/50 focus:outline-none focus:ring-2 focus:ring-gold/30 focus:border-gold transition-all shadow-inner"
+              />
+            </div>
           </div>
 
           <button
             type="submit"
             disabled={loading}
-            className="w-full py-3.5 px-4 bg-primary-600 hover:bg-primary-700 active:scale-[0.99] text-white font-semibold rounded-xl text-sm transition-all shadow-md shadow-primary-600/20 disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2 mt-4"
+            className="w-full mt-2 py-3.5 px-4 bg-primary hover:bg-primary-500 text-foreground font-sans tracking-wide rounded-xl text-sm transition-all shadow-lg border border-gold/40 hover:border-gold disabled:opacity-50 disabled:pointer-events-none flex items-center justify-center gap-2"
           >
             {loading ? (
               <>
-                <div className="w-4 h-4 border-2 border-white border-t-transparent rounded-full animate-spin" />
-                <span>Enviando enlace...</span>
+                <div className="w-4 h-4 border-2 border-foreground border-t-transparent rounded-full animate-spin" />
+                <span>{t("submitting")}</span>
               </>
             ) : (
-              <span>Enviar Enlace</span>
+              <span>{t("submit")}</span>
             )}
           </button>
         </form>

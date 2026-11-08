@@ -2,7 +2,7 @@
 
 import { useTranslations } from "next-intl";
 import { Event } from "../data/event";
-import { EventCardHorizontal } from "./EventCardHorizontal";
+import { EventCardCarouselItem } from "./EventCardCarouselItem";
 
 type EventViewHorizontalProps = {
   events: Event[];
@@ -23,22 +23,28 @@ export function EventViewHorizontal({
   if (!events || events.length === 0) return null;
 
   return (
-    <section className="w-full bg-background">
+    <section className="w-full bg-surface-light font-sans">
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-8">
-        <div className="mb-4 flex flex-col gap-1 md:mb-6 md:gap-1.5">
-          <h2 className="font-heading font-bold text-foreground sm:text-2xl md:text-3xl">
+        <div className="mb-6 flex flex-col gap-1 md:gap-1.5 border-b border-forest-600/20 pb-4">
+          <h2 className="font-heading font-bold text-3xl sm:text-4xl text-forest-600 tracking-wide">
             {displayTitle}
           </h2>
           {subtitle && (
-            <p className="text-sm font-sans text-foreground-muted md:text-base">
+            <p className="font-semibold font-sans text-forest-600/80 md:text-base">
               {subtitle}
             </p>
           )}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 pb-4 pt-1 sm:gap-4 lg:gap-6">
+        {/* Pasamos className="w-full" para que abarque todo el ancho de la columna del grid */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-2 gap-4 pb-4 pt-1 items-stretch">
           {events.map((event) => (
-            <EventCardHorizontal key={event.id} event={event} locale={locale} />
+            <EventCardCarouselItem
+              key={event.id}
+              event={event}
+              locale={locale}
+              className="w-full"
+            />
           ))}
         </div>
       </div>

@@ -29,13 +29,15 @@ export default async function ServiceSubcategoryPage({
   }
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8 bg-background min-h-screen">
-      <Breadcrumbs />
-      <ServiceViewHorizontal
-        title={label}
-        services={rituals}
-        serviceType="ritual"
-      />
+    <div className="w-full bg-surface-light min-h-screen py-8">
+      <div className="container mx-auto max-w-6xl px-4">
+        <Breadcrumbs />
+        <ServiceViewHorizontal
+          title={label}
+          services={rituals}
+          serviceType="ritual"
+        />
+      </div>
     </div>
   );
 }

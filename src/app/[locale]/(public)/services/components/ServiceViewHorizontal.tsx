@@ -8,7 +8,7 @@ import type {
   SupportedCurrency,
   SupportedLocale,
 } from "@/app/[locale]/(public)/products/data/product";
-import { ChevronLeft, ChevronRight } from "@/icons/icons";
+import { SparkleIcon, ChevronLeft, ChevronRight } from "lucide-react";
 
 type ServiceViewHorizontalProps = {
   title: string;
@@ -85,9 +85,9 @@ export default function ServiceViewHorizontal({
 
   if (!services || services.length === 0) {
     return (
-      <section className="w-full bg-background font-sans">
+      <section className="w-full bg-surface-light font-sans py-12">
         <div className="mx-auto max-w-6xl px-4 py-8 flex flex-col items-center justify-center gap-4 text-center">
-          <p className="text-sm font-medium text-foreground-muted md:text-base">
+          <p className="text-sm font-medium text-forest-600/70 md:text-base">
             {displayEmptyMessage}
           </p>
         </div>
@@ -105,7 +105,7 @@ export default function ServiceViewHorizontal({
           aria-label={tProduct("prev")}
           disabled={currentPage === 1}
           onClick={() => handlePageChange(currentPage - 1)}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-forest-600/40 bg-surface-light text-forest-600 shadow-xs transition-all duration-200 hover:bg-forest-600 hover:text-white hover:border-forest-600 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
         >
           <ChevronLeft className="h-4 w-4" />
         </button>
@@ -116,7 +116,7 @@ export default function ServiceViewHorizontal({
               return (
                 <span
                   key={`ellipsis-${index}`}
-                  className="flex h-9 w-5 items-center justify-center text-xs font-medium text-foreground-muted/50 md:h-10 md:w-6"
+                  className="flex h-9 w-5 items-center justify-center text-xs font-medium text-forest-600/40 md:h-10 md:w-6"
                 >
                   ...
                 </span>
@@ -128,10 +128,10 @@ export default function ServiceViewHorizontal({
               <button
                 key={`page-${page}`}
                 onClick={() => handlePageChange(page as number)}
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 md:h-10 md:w-10 ${
+                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-xs font-bold transition-all duration-200 focus:outline-none focus-visible:ring-2 focus-visible:ring-forest-600 md:h-10 md:w-10 ${
                   isActive
-                    ? "bg-primary-500 text-white shadow-xs"
-                    : "border border-transparent bg-transparent text-foreground-muted hover:border-border hover:bg-surface-hover hover:text-foreground"
+                    ? "bg-forest-600 text-white shadow-xs"
+                    : "border border-transparent bg-transparent text-forest-600/70 hover:border-forest-600/30 hover:bg-forest-50 hover:text-forest-600"
                 }`}
                 aria-current={isActive ? "page" : undefined}
               >
@@ -146,7 +146,7 @@ export default function ServiceViewHorizontal({
           aria-label={tProduct("next")}
           disabled={currentPage === totalPages}
           onClick={() => handlePageChange(currentPage + 1)}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-border bg-surface text-foreground shadow-xs transition-all duration-200 hover:border-primary-500 hover:bg-surface-hover hover:text-gold focus:outline-none focus-visible:ring-2 focus-visible:ring-primary-500 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
+          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full border border-forest-600/40 bg-surface-light text-forest-600 shadow-xs transition-all duration-200 hover:bg-forest-600 hover:text-white hover:border-forest-600 disabled:pointer-events-none disabled:opacity-30 md:h-10 md:w-10"
         >
           <ChevronRight className="h-4 w-4" />
         </button>
@@ -155,15 +155,19 @@ export default function ServiceViewHorizontal({
   };
 
   return (
-    <section ref={sectionRef} className="w-full bg-background font-sans">
+    <section ref={sectionRef} className="w-full bg-surface-light font-sans">
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-8">
-        <div className="mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between">
+        <div className="mb-6 flex flex-col gap-4 md:mb-8 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-1 md:gap-1.5">
-            <h2 className="font-heading text-xl font-bold tracking-wider text-foreground sm:text-2xl md:text-3xl">
-              {title}
-            </h2>
+            <div className="flex max-w-2xl flex-row items-center gap-2">
+              <SparkleIcon className="w-3.5 h-3.5 text-forest-600 fill-forest-600 shrink-0" />
+              <h2 className="font-heading text-3xl font-bold tracking-wider text-forest-600 sm:text-3xl md:text-4xl">
+                {title}
+              </h2>
+              <SparkleIcon className="w-3.5 h-3.5 text-forest-600 fill-forest-600 shrink-0" />
+            </div>
             {subtitle && (
-              <p className="text-sm font-sans text-foreground-muted md:text-base">
+              <p className="text-sm font-sans text-forest-600/80 md:text-base">
                 {subtitle}
               </p>
             )}
@@ -172,7 +176,8 @@ export default function ServiceViewHorizontal({
           {renderPagination("justify-start md:justify-end shrink-0")}
         </div>
 
-        <div className="grid grid-cols-1 gap-3 sm:gap-4 lg:gap-6">
+        {/* Doble columna en pantallas grandes (lg:grid-cols-2) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4 lg:gap-6">
           {currentServices.map((service) => (
             <ServiceCardHorizontal
               key={service.id}

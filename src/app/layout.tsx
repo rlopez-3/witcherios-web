@@ -23,6 +23,18 @@ const ebGaramondItalic = localFont({
   display: "swap",
 });
 
+const ebGaramondMedium = localFont({
+  src: [
+    {
+      path: "./fonts/EBGaramond-Medium.ttf",
+      weight: "400",
+      style: "normal",
+    },
+  ],
+  variable: "--font-eb-garamond-medium",
+  display: "swap",
+});
+
 const misteriCaps = localFont({
   src: "./fonts/MisteriCaps.ttf",
   variable: "--font-misteri",
@@ -58,7 +70,7 @@ export default async function LocaleLayout({
   return (
     <html
       lang={locale}
-      className={`${cardinal.variable} ${ebGaramondItalic.variable} ${misteriCaps.variable} scroll-smooth`}
+      className={`${cardinal.variable} ${ebGaramondItalic.variable} ${ebGaramondMedium.variable} ${misteriCaps.variable} scroll-smooth`}
     >
       <body className="min-h-screen flex flex-col">
         <Suspense fallback={<div className="min-h-screen bg-primary" />}>

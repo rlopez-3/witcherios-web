@@ -64,13 +64,17 @@ export default async function ServiceCategoryPage({
       : categoryLabelValue;
 
   return (
-    <div className="container mx-auto max-w-6xl px-4 py-8 bg-background min-h-screen">
-      <Breadcrumbs />
-      <ServiceViewHorizontal
-        title={translatedTitle}
-        services={services}
-        serviceType={serviceType}
-      />
+    <div className="w-full bg-surface-light min-h-screen py-8">
+      <div className="container mx-auto max-w-6xl px-4">
+        <Breadcrumbs />
+        <div className="mt-4">
+          <ServiceViewHorizontal
+            title={translatedTitle}
+            services={services}
+            serviceType={serviceType}
+          />
+        </div>
+      </div>
     </div>
   );
 }

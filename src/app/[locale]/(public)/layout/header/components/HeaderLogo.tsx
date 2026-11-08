@@ -7,7 +7,7 @@ export function HeaderLogo({ altText }: { altText: string }) {
       <Link href="/" className="flex items-center" aria-label={altText}>
         <Image
           src="/LOGO_VACIADO_SIN_FONDO.png"
-          width={160}
+          width={128}
           height={1}
           alt={altText}
           className="object-contain"

@@ -5,12 +5,25 @@ import { User, onIdTokenChanged } from "firebase/auth";
 import { clientAuth } from "@/lib/firebase/client";
 import { authenticatedFetch } from "@/lib/api/fetchClient";
 
+export interface Address {
+  id: string;
+  label: string;
+  street: string;
+  city: string;
+  state: string;
+  zipCode: string;
+  country: string;
+  isDefault?: boolean;
+}
+
 export interface UserProfile {
   uid: string;
   email: string;
   displayName: string;
   photoURL?: string;
   role: "customer" | "admin";
+  phone?: string;
+  addresses?: Address[];
 }
 
 interface AuthContextType {
@@ -40,7 +53,6 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
 
   const syncUserProfile = async () => {
     try {
-      // Sincroniza y obtiene el perfil con rol desde Express
       const data = await authenticatedFetch<UserProfile>("/users/sync", {
         method: "POST",
       });

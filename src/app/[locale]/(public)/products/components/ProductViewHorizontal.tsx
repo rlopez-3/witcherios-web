@@ -9,6 +9,7 @@ import type {
   SupportedLocale,
 } from "@/app/[locale]/(public)/products/data/product";
 import { ChevronLeft, ChevronRight } from "@/icons/icons";
+import { SparkleIcon } from "lucide-react";
 
 type ProductViewHorizontalProps = {
   title: string;
@@ -152,9 +153,13 @@ export default function ProductViewHorizontal({
       <div className="mx-auto max-w-6xl px-4 py-4 md:px-6 md:py-8">
         <div className="mb-4 flex flex-col gap-4 md:mb-6 md:flex-row md:items-end md:justify-between">
           <div className="flex flex-col gap-1 md:gap-1.5">
-            <h2 className="font-heading text-xl font-bold tracking-wide text-foreground sm:text-2xl md:text-3xl">
-              {title}
-            </h2>
+            <div className="flex max-w-2xl flex-row items-center gap-2">
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+              <h2 className="font-heading text-xl font-bold tracking-wider text-foreground sm:text-2xl md:text-3xl">
+                {title}
+              </h2>
+              <SparkleIcon className="w-3.5 h-3.5 text-white fill-white shrink-0" />
+            </div>
             {subtitle && (
               <p className="text-sm font-sans text-foreground-muted md:text-base">
                 {subtitle}

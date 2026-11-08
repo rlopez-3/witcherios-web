@@ -1,14 +1,17 @@
-export interface Blog {
-  id: string; // Identificador único (CUID o UUID)
-  title: string; // Título del artículo
-  slug: string; // URL amigable (ej: "beneficios-de-la-terapia")
-  content: string; // El HTML generado por el editor (TipTap)
-  coverImage: string; // URL de la imagen (Cloudinary, S3, etc.)
-  excerpt: string; // Resumen corto para las tarjetas de la lista
-  category: "Rituales" | "Herbolaria" | "Esoterismo" | "Tarot"; // Categorías fijas
-  status: "draft" | "published"; // Para guardar borradores
-  createdAt: string; // Fecha de creación
-  updatedAt: string; // Fecha de última edición
-}
+export type BlogPost = {
+  cover?: boolean;
+  id: string;
+  slug: string;
+  title: string;
+  excerpt?: string;
+  content: string; // Contenido HTML principal
+  publishedAt: string; // Fecha de publicación
+  author?: string; // Autor del post
+  category?: string; // Categoría del blog
+  status?: "published" | "draft";
+  images?: string[]; // Imágenes ordenadas de la carpeta
+  links?: string[]; // Enlaces relacionados
+  coverImage?: string; // Imagen de portada principal
+};
 
-export type CreatePostInput = Omit<Blog, "id" | "createdAt" | "updatedAt">;
+export type CreatePostInput = Omit<BlogPost, "id" | "publishedAt">;

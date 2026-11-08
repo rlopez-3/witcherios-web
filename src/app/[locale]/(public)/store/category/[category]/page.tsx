@@ -37,7 +37,7 @@ export default async function CategoryPage({ params }: CategoryPageProps) {
       : categoryLabelValue;
 
   return (
-    <div className="container mx-auto max-w-7xl px-4 py-8 bg-background min-h-screen">
+    <div className="container  mx-auto max-w-full px-4 py-8 bg-surface-light min-h-screen">
       <StoreCatalog
         products={categoryProducts}
         locale={locale}

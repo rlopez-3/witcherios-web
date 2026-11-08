@@ -12,7 +12,7 @@ export default function PublicLayout({
       <Suspense>
         <Header />
       </Suspense>
-      <main className="grow pt-16 lg:pt-20 pb-4 md:pb-6">{children}</main>
+      <main className="grow pt-16 lg:pt-20">{children}</main>
       <Footer />
     </div>
   );

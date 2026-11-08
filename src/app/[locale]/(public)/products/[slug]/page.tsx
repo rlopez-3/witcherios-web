@@ -7,7 +7,7 @@ import {
 } from "../data/products";
 import { Product, SupportedLocale } from "../data/product";
 import { ProductDetailsClient } from "./ProductDetailsClient";
-import ProductCarousel from "../components/ProductCarousel";
+import ProductCarouselLight from "../components/ProductCarouselLight";
 
 type ProductPageProps = {
   params: Promise<{
@@ -86,12 +86,12 @@ export default async function ProductPage({ params }: ProductPageProps) {
   const relatedProducts = await getRelatedProducts(product, locale);
 
   return (
-    <div className="space-y-8 pb-12 bg-background min-h-screen">
+    <div className="space-y-4 pb-8 bg-surface-light min-h-screen">
       <ProductDetailsClient product={product} locale={locale} />
 
       {relatedProducts.length > 0 && (
-        <div className="border-t border-border pt-6 mx-4">
-          <ProductCarousel
+        <div className="border-t border-forest-600/20 pt-4 mx-4">
+          <ProductCarouselLight
             title={t("relatedProducts")}
             products={relatedProducts}
           />

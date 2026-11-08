@@ -142,33 +142,39 @@ export default function StoreFilters({
           </select>
         </div>
 
-        {/* Subcategorías dinámicas */}
+        {/* Subcategorías dinámicas con indicador visual de scroll */}
         {subcategories.length > 0 && (
           <div>
-            <label className="block text-xs font-semibold uppercase text-foreground-muted mb-3">
-              {tStore("subcategories")}
-            </label>
-            <div className="space-y-2 max-h-60 overflow-y-auto pr-1 scrollbar-hide">
-              {subcategories.map((subcat) => {
-                const isChecked = filters.categories.includes(subcat.key);
-                const displayLabel =
-                  subcat.label[locale] || subcat.label.es || subcat.key;
+            <div className="flex items-center justify-between mb-3">
+              <label className="block text-xs font-semibold uppercase text-foreground-muted">
+                {tStore("subcategories")}
+              </label>
+            </div>
 
-                return (
-                  <label
-                    key={subcat.key}
-                    className="flex items-center gap-3 text-xs text-foreground-muted cursor-pointer hover:text-foreground transition-colors"
-                  >
-                    <input
-                      type="checkbox"
-                      checked={isChecked}
-                      onChange={() => handleCategoryToggle(subcat.key)}
-                      className="w-4 h-4 rounded border-border bg-surface-dark accent-primary-500"
-                    />
-                    <span>{displayLabel}</span>
-                  </label>
-                );
-              })}
+            <div className="relative">
+              {/* Contenedor scrolleable con estilo visual de scroll */}
+              <div className="space-y-2 max-h-52 overflow-y-auto pr-2 scrollbar-thin scrollbar-thumb-forest-600/30 scrollbar-track-transparent border-y border-border-subtle py-2">
+                {subcategories.map((subcat) => {
+                  const isChecked = filters.categories.includes(subcat.key);
+                  const displayLabel =
+                    subcat.label[locale] || subcat.label.es || subcat.key;
+
+                  return (
+                    <label
+                      key={subcat.key}
+                      className="flex items-center gap-3 text-xs text-foreground-muted cursor-pointer hover:text-foreground transition-colors"
+                    >
+                      <input
+                        type="checkbox"
+                        checked={isChecked}
+                        onChange={() => handleCategoryToggle(subcat.key)}
+                        className="w-4 h-4 rounded border-border bg-surface-dark accent-primary-500 shrink-0"
+                      />
+                      <span className="truncate">{displayLabel}</span>
+                    </label>
+                  );
+                })}
+              </div>
             </div>
           </div>
         )}

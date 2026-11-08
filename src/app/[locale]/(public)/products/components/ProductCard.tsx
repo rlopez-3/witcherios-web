@@ -123,22 +123,16 @@ export default function ProductCard({
 
       {/* Información del producto */}
       <div className="mt-3 flex flex-col px-1">
-        {categoryLabel && (
-          <span className="mb-1 text-[10px] font-semibold uppercase tracking-widest text-gold font-heading">
-            {categoryLabel}
-          </span>
-        )}
-
-        <h3 className="line-clamp-2 text-sm font-sans font-semibold leading-snug transition-colors duration-200 group-hover:text-gold text-foreground">
+        <h3 className="line-clamp-2 text-sm font-medium font-semibold leading-snug transition-colors duration-200 group-hover:text-gold text-foreground">
           <Link href={`/${locale}/products/${product.slug}`}>{name}</Link>
         </h3>
 
         <div className="mt-1 flex items-baseline gap-2">
-          <span className="font-sans font-bold text-gold text-base">
+          <span className="font-sans font-semibold text-gold text-base">
             {formatPrice(currentPrice, activeCurrency, locale)}
           </span>
           {originalPrice && originalPrice > currentPrice && (
-            <span className="text-xs font-medium text-foreground-muted/60 line-through">
+            <span className="text-xs font-sans font-semibold text-foreground-muted/60 line-through">
               {formatPrice(originalPrice, activeCurrency, locale)}
             </span>
           )}
