@@ -8,8 +8,7 @@ import type {
   SupportedCurrency,
   SupportedLocale,
 } from "@/app/[locale]/(public)/products/data/product";
-import { ChevronLeft, ChevronRight } from "@/icons/icons";
-import { SparkleIcon } from "lucide-react";
+import { ChevronLeft, ChevronRight, SparkleIcon } from "lucide-react";
 
 type ProductViewHorizontalProps = {
   title: string;
