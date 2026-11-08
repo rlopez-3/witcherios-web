@@ -4,7 +4,7 @@ import { cacheTag, cacheLife } from "next/cache";
 import { Product, SupportedLocale } from "./product";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL || "http://localhost:8080/api/v1";
 
 export async function getProducts(
   locale: SupportedLocale = "es",
@@ -13,12 +13,25 @@ export async function getProducts(
   cacheTag("products", `products-catalog-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(`${API_URL}/products?locale=${locale}`, {
-    headers: { "Content-Type": "application/json" },
-  });
+  try {
+    const res = await fetch(`${API_URL}/products?locale=${locale}`, {
+      headers: { "Content-Type": "application/json" },
+    });
 
-  if (!res.ok) throw new Error("Error al obtener catálogo");
-  return res.json();
+    if (!res.ok) {
+      console.warn(
+        `[Cache Warning] Error al obtener catálogo (${res.status}), usando respaldo vacío.`,
+      );
+      return [];
+    }
+    return res.json();
+  } catch (error) {
+    console.warn(
+      "[Cache Warning] No se pudo conectar al backend para getProducts:",
+      error,
+    );
+    return [];
+  }
 }
 
 export async function getProductBySlug(slug: string): Promise<Product | null> {
@@ -26,13 +39,26 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   cacheTag("products", `product-${slug}`);
   cacheLife("hours");
 
-  const res = await fetch(`${API_URL}/products/${slug}`, {
-    headers: { "Content-Type": "application/json" },
-  });
+  try {
+    const res = await fetch(`${API_URL}/products/${slug}`, {
+      headers: { "Content-Type": "application/json" },
+    });
 
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Error al obtener producto");
-  return res.json();
+    if (res.status === 404) return null;
+    if (!res.ok) {
+      console.warn(
+        `[Cache Warning] Error al obtener producto ${slug} (${res.status})`,
+      );
+      return null;
+    }
+    return res.json();
+  } catch (error) {
+    console.warn(
+      `[Cache Warning] No se pudo conectar al backend para getProductBySlug (${slug}):`,
+      error,
+    );
+    return null;
+  }
 }
 
 export async function getProductsByCategoryLabel(
@@ -43,13 +69,17 @@ export async function getProductsByCategoryLabel(
   cacheTag("products", `category-${labelValue}-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(
-    `${API_URL}/products/category/${encodeURIComponent(labelValue)}?locale=${locale}`,
-    { headers: { "Content-Type": "application/json" } },
-  );
+  try {
+    const res = await fetch(
+      `${API_URL}/products/category/${encodeURIComponent(labelValue)}?locale=${locale}`,
+      { headers: { "Content-Type": "application/json" } },
+    );
 
-  if (!res.ok) throw new Error("Error al obtener categoría");
-  return res.json();
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    return [];
+  }
 }
 
 export async function getProductsBySubcategoryLabel(
@@ -60,11 +90,15 @@ export async function getProductsBySubcategoryLabel(
   cacheTag("products", `subcategory-${labelValue}-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(
-    `${API_URL}/products/subcategory/${encodeURIComponent(labelValue)}?locale=${locale}`,
-    { headers: { "Content-Type": "application/json" } },
-  );
+  try {
+    const res = await fetch(
+      `${API_URL}/products/subcategory/${encodeURIComponent(labelValue)}?locale=${locale}`,
+      { headers: { "Content-Type": "application/json" } },
+    );
 
-  if (!res.ok) throw new Error("Error al obtener productos por subcategoría");
-  return res.json();
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    return [];
+  }
 }
