@@ -15,9 +15,7 @@ const app = !getApps().length ? initializeApp(firebaseConfig) : getApp();
 export const clientAuth = getAuth(app);
 export const firestore = getFirestore(app);
 
-// Instancias de proveedores
 export const googleProvider = new GoogleAuthProvider();
-
 export const appleProvider = new OAuthProvider("apple.com");
 appleProvider.addScope("email");
 appleProvider.addScope("name");
