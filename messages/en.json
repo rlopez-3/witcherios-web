@@ -123,6 +123,7 @@
     "hero": {
       "title": "Witcherios",
       "subtitle": "A magical store with everything you need for your altar and rituals.",
+      "description": "",
       "shop": "View products",
       "book": "Book a reading",
       "ritual": "Explore rituals"
