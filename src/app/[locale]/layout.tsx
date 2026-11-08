@@ -4,7 +4,7 @@ import { getMessages, setRequestLocale } from "next-intl/server";
 import { routing } from "@/navigation";
 import { AuthProvider } from "@/context/AuthContext";
 import localFont from "next/font/local";
-import "./globals.css";
+import "@/app/globals.css";
 
 const cardinal = localFont({
   src: "../fonts/Cardinal.ttf",
