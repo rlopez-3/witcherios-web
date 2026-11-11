@@ -3,17 +3,17 @@
 import { OrderDocument } from "./order";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://witcherios-backend-production.up.railway.app/api/v1";
 
-/**
- * Obtiene el historial de órdenes de un usuario consumiendo la API de Express.
- * Requiere el token ID de Firebase del usuario para pasar el middleware authenticateToken.
- */
 export async function getUserOrders(
   userId: string,
   idToken: string,
 ): Promise<OrderDocument[]> {
   if (!userId || !idToken) return [];
+
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 15000);
 
   try {
     const res = await fetch(`${API_URL}/orders/user/${userId}`, {
@@ -23,18 +23,20 @@ export async function getUserOrders(
         Authorization: `Bearer ${idToken}`,
       },
       cache: "no-store",
+      signal: controller.signal,
     });
 
+    clearTimeout(timeoutId);
+
     if (!res.ok) {
-      const errorData = await res.json().catch(() => ({}));
-      throw new Error(
-        errorData.error || "Error al obtener el historial de órdenes",
-      );
+      console.warn("Error al obtener el historial de órdenes:", res.status);
+      return [];
     }
 
     return await res.json();
   } catch (error: unknown) {
-    console.error("Error en getUserOrders:", error);
-    throw error;
+    clearTimeout(timeoutId);
+    console.error("Error de red en getUserOrders:", error);
+    return []; // Retorna vacío para que la UI de órdenes muestre "Sin órdenes" en lugar de crashear
   }
 }

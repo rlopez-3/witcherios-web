@@ -7,7 +7,8 @@ import {
 } from "@/app/[locale]/(public)/products/data/product";
 
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://witcherios-backend-production.up.railway.app/api/v1";
 
 export async function getRituals(
   locale: SupportedLocale = "es",
@@ -16,12 +17,32 @@ export async function getRituals(
   cacheTag("rituals", `rituals-catalog-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(`${API_URL}/rituals?locale=${locale}`, {
-    headers: { "Content-Type": "application/json" },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-  if (!res.ok) throw new Error("Error al obtener catálogo de rituales");
-  return res.json();
+  try {
+    const res = await fetch(`${API_URL}/rituals?locale=${locale}`, {
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) {
+      console.warn(
+        `[Cache Warning] Error al obtener rituales (${res.status}), usando respaldo vacío.`,
+      );
+      return [];
+    }
+    return res.json();
+  } catch (error) {
+    clearTimeout(timeoutId);
+    console.warn(
+      "[Cache Warning] Timeout o fallo de conexión en getRituals:",
+      error,
+    );
+    return [];
+  }
 }
 
 export async function getRitualBySlug(slug: string): Promise<Product | null> {
@@ -29,13 +50,25 @@ export async function getRitualBySlug(slug: string): Promise<Product | null> {
   cacheTag("rituals", `ritual-${slug}`);
   cacheLife("hours");
 
-  const res = await fetch(`${API_URL}/rituals/${slug}`, {
-    headers: { "Content-Type": "application/json" },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-  if (res.status === 404) return null;
-  if (!res.ok) throw new Error("Error al obtener ritual");
-  return res.json();
+  try {
+    const res = await fetch(`${API_URL}/rituals/${slug}`, {
+      headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (res.status === 404) return null;
+    if (!res.ok) return null;
+    return res.json();
+  } catch (error) {
+    clearTimeout(timeoutId);
+    console.warn(`[Cache Warning] Error en getRitualBySlug (${slug}):`, error);
+    return null;
+  }
 }
 
 export async function getRitualsByCategoryLabel(
@@ -46,13 +79,26 @@ export async function getRitualsByCategoryLabel(
   cacheTag("rituals", `rituals-category-${labelValue}-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(
-    `${API_URL}/rituals/category/${encodeURIComponent(labelValue)}?locale=${locale}`,
-    { headers: { "Content-Type": "application/json" } },
-  );
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-  if (!res.ok) throw new Error("Error al obtener rituales por categoría");
-  return res.json();
+  try {
+    const res = await fetch(
+      `${API_URL}/rituals/category/${encodeURIComponent(labelValue)}?locale=${locale}`,
+      {
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+      },
+    );
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    clearTimeout(timeoutId);
+    return [];
+  }
 }
 
 export async function getRitualsBySubcategory(
@@ -63,11 +109,24 @@ export async function getRitualsBySubcategory(
   cacheTag("rituals", `rituals-subcategory-${subcategorySlug}-${locale}`);
   cacheLife("hours");
 
-  const res = await fetch(
-    `${API_URL}/rituals/subcategory/${encodeURIComponent(subcategorySlug)}?locale=${locale}`,
-    { headers: { "Content-Type": "application/json" } },
-  );
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 20000);
 
-  if (!res.ok) throw new Error("Error al obtener rituales por subcategoría");
-  return res.json();
+  try {
+    const res = await fetch(
+      `${API_URL}/rituals/subcategory/${encodeURIComponent(subcategorySlug)}?locale=${locale}`,
+      {
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+      },
+    );
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) return [];
+    return res.json();
+  } catch {
+    clearTimeout(timeoutId);
+    return [];
+  }
 }
