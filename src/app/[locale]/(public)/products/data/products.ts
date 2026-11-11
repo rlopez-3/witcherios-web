@@ -14,10 +14,16 @@ export async function getProducts(
   cacheTag("products", `products-catalog-${locale}`);
   cacheLife("hours");
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 7000);
+
   try {
     const res = await fetch(`${API_URL}/products?locale=${locale}`, {
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (!res.ok) {
       console.warn(
@@ -27,6 +33,7 @@ export async function getProducts(
     }
     return res.json();
   } catch (error) {
+    clearTimeout(timeoutId);
     console.warn(
       "[Cache Warning] No se pudo conectar al backend para getProducts:",
       error,
@@ -40,10 +47,16 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
   cacheTag("products", `product-${slug}`);
   cacheLife("hours");
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 7000);
+
   try {
     const res = await fetch(`${API_URL}/products/${slug}`, {
       headers: { "Content-Type": "application/json" },
+      signal: controller.signal,
     });
+
+    clearTimeout(timeoutId);
 
     if (res.status === 404) return null;
     if (!res.ok) {
@@ -54,6 +67,7 @@ export async function getProductBySlug(slug: string): Promise<Product | null> {
     }
     return res.json();
   } catch (error) {
+    clearTimeout(timeoutId);
     console.warn(
       `[Cache Warning] No se pudo conectar al backend para getProductBySlug (${slug}):`,
       error,
@@ -70,15 +84,24 @@ export async function getProductsByCategoryLabel(
   cacheTag("products", `category-${labelValue}-${locale}`);
   cacheLife("hours");
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 7000);
+
   try {
     const res = await fetch(
       `${API_URL}/products/category/${encodeURIComponent(labelValue)}?locale=${locale}`,
-      { headers: { "Content-Type": "application/json" } },
+      {
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+      },
     );
+
+    clearTimeout(timeoutId);
 
     if (!res.ok) return [];
     return res.json();
   } catch {
+    clearTimeout(timeoutId);
     return [];
   }
 }
@@ -91,15 +114,24 @@ export async function getProductsBySubcategoryLabel(
   cacheTag("products", `subcategory-${labelValue}-${locale}`);
   cacheLife("hours");
 
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 7000);
+
   try {
     const res = await fetch(
       `${API_URL}/products/subcategory/${encodeURIComponent(labelValue)}?locale=${locale}`,
-      { headers: { "Content-Type": "application/json" } },
+      {
+        headers: { "Content-Type": "application/json" },
+        signal: controller.signal,
+      },
     );
+
+    clearTimeout(timeoutId);
 
     if (!res.ok) return [];
     return res.json();
   } catch {
+    clearTimeout(timeoutId);
     return [];
   }
 }

@@ -4,8 +4,10 @@ import { revalidateTag } from "next/cache";
 import { Product, SupportedLocale } from "./product";
 import { getProducts } from "./products";
 
+// 1. Apuntar SIEMPRE a producción como respaldo
 const API_URL =
-  process.env.NEXT_PUBLIC_API_URL || "http://localhost:4000/api/v1";
+  process.env.NEXT_PUBLIC_API_URL ||
+  "https://witcherios-backend-production.up.railway.app/api/v1";
 
 export async function getProductsAction(
   locale: SupportedLocale = "es",
@@ -30,10 +32,6 @@ export async function getProductsAction(
   }
 }
 
-/**
- * Server Action para actualizar un producto desde el Dashboard.
- * Invalida Express (Redis) y Next.js ("use cache") en una sola ejecución.
- */
 export async function updateProductAction(
   productId: string,
   productData: Partial<Product>,
@@ -43,53 +41,74 @@ export async function updateProductAction(
     throw new Error("No autorizado: Se requiere un token de sesión");
   }
 
-  // 1. Petición a Express para actualizar Firestore y purgar Redis
-  const res = await fetch(`${API_URL}/products/${productId}`, {
-    method: "PUT",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${idToken}`,
-    },
-    body: JSON.stringify(productData),
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(
-      errorData.message || "Error al actualizar el producto en el servidor",
-    );
+  try {
+    const res = await fetch(`${API_URL}/products/${productId}`, {
+      method: "PUT",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      body: JSON.stringify(productData),
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(
+        errorData.message || "Error al actualizar el producto en el servidor",
+      );
+    }
+
+    const updatedProduct = await res.json();
+
+    // Invalida la etiqueta de Next.js
+    revalidateTag("products", "max");
+
+    return { success: true, data: updatedProduct };
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
   }
-
-  const updatedProduct = await res.json();
-  revalidateTag("products", "max");
-
-  return { success: true, data: updatedProduct };
 }
 
-/**
- * Server Action para invalidación manual (por ejemplo, si editas datos directamente en la consola de Firebase)
- */
 export async function invalidateProductsCacheAction(idToken: string) {
   if (!idToken) {
     throw new Error("No autorizado: Se requiere un token de sesión");
   }
 
-  const res = await fetch(`${API_URL}/products/cache/invalidate`, {
-    method: "POST",
-    headers: {
-      "Content-Type": "application/json",
-      Authorization: `Bearer ${idToken}`,
-    },
-  });
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 8000);
 
-  if (!res.ok) {
-    const errorData = await res.json().catch(() => ({}));
-    throw new Error(
-      errorData.message || "Error al invalidar la caché en el servidor Express",
-    );
+  try {
+    const res = await fetch(`${API_URL}/products/cache/invalidate`, {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        Authorization: `Bearer ${idToken}`,
+      },
+      signal: controller.signal,
+    });
+
+    clearTimeout(timeoutId);
+
+    if (!res.ok) {
+      const errorData = await res.json().catch(() => ({}));
+      throw new Error(
+        errorData.message ||
+          "Error al invalidar la caché en el servidor Express",
+      );
+    }
+
+    // Limpia la caché interna de Next.js
+    revalidateTag("products", "max");
+    return { success: true };
+  } catch (error) {
+    clearTimeout(timeoutId);
+    throw error;
   }
-
-  // Limpia el caché interno de Next.js
-  revalidateTag("products", "max");
-  return { success: true };
 }
