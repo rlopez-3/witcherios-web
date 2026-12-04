@@ -68,7 +68,7 @@ export default function ProductCard({
               alt={name}
               fill
               className="object-cover transition-transform duration-700 ease-out group-hover:scale-105"
-              sizes="(max-width: 640px) 70vw, (max-width: 1024px) 250px, 300px"
+              sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 270px"
             />
           ) : (
             <div className="flex h-full w-full items-center justify-center text-xs font-medium text-foreground-muted font-sans">

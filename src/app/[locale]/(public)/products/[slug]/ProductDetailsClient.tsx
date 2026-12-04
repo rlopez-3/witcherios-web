@@ -189,6 +189,7 @@ export function ProductDetailsClient({ product, locale }: Props) {
                               src={variant.image}
                               alt={variantDisplayName}
                               fill
+                              sizes="20px"
                               className="object-cover"
                             />
                           </div>
